@@ -68,8 +68,12 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
           body: JSON.stringify(payload),
         });
 
-        const resData = await response.json();
-        console.log("InsightsForm response:", resData);
+        if (!response.ok) {
+          throw new Error(`Insights submission failed (HTTP ${response.status})`);
+        }
+
+        // Preserve the existing JSON response contract without logging subscriber data.
+        await response.json();
 
         setIsSubmitted(true);
       } catch (err) {
