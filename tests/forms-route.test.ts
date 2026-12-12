@@ -13,9 +13,9 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe('readable, acknowledged form proxies', () => {
   it.each([['webinar', webinar], ['insights', insights]])('preserves the existing %s payload and accepts a confirmed save', async (kind, data) => {
-    const fetch = vi.fn().mockResolvedValue(Response.json({ success: true })); vi.stubGlobal('fetch', fetch);
+    const fetch = vi.fn().mockResolvedValue(Response.json({ result: "success" })); vi.stubGlobal('fetch', fetch);
     const response = await POST(request(data), context(kind));
-    expect(response.status).toBe(200); expect(await response.json()).toEqual({ success: true });
+    expect(response.status).toBe(200); expect(await response.json()).toEqual({ success: true, alreadyRegistered: false });
     const payload = JSON.parse(fetch.mock.calls[0][1].body);
     expect(payload.email).toBe(data.email); expect(payload.consent).toBeUndefined();
     expect(fetch.mock.calls[0][1].mode).not.toBe('no-cors');
@@ -47,4 +47,11 @@ describe('readable, acknowledged form proxies', () => {
     vi.stubEnv('NEXT_PUBLIC_INSIGHTS_SHEET_URL', '');
     expect((await POST(request(insights), context('insights'))).status).toBe(500);
   });
+});
+
+it('propagates the real duplicate acknowledgement without claiming a new subscription', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({result: 'success', message: 'already_registered'})));
+  const response = await POST(request(insights), context('insights'));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({success: true, alreadyRegistered: true});
 });

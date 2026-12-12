@@ -53,3 +53,11 @@ describe.each(forms)('%s acknowledged form', kind => {
     expect(fetch).not.toHaveBeenCalled(); expect(trackAcceptedForm).not.toHaveBeenCalled();
   });
 });
+
+it('shows an existing subscription without emitting a new newsletter conversion', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({success: true, alreadyRegistered: true})));
+  const { form } = fill('newsletter');
+  fireEvent.submit(form);
+  await waitFor(() => expect(screen.queryByText('You are already registered')).not.toBeNull());
+  expect(trackAcceptedForm).not.toHaveBeenCalled();
+});

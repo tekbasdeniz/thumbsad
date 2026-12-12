@@ -22,6 +22,7 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
   const [consent, setConsent] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -66,10 +67,11 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        await requireAcceptedSubmission(response);
+        const acknowledgement = await requireAcceptedSubmission(response);
+        setAlreadyRegistered(acknowledgement.alreadyRegistered);
         submissionState.current = "accepted";
         setIsSubmitted(true);
-        trackAcceptedForm("newsletter", isEn ? "en" : "tr");
+        if (!acknowledgement.alreadyRegistered) trackAcceptedForm("newsletter", isEn ? "en" : "tr");
       } catch {
         submissionState.current = "idle";
         setErrorMessage(
@@ -94,10 +96,14 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
             ✓
           </div>
           <h3 className="text-2xl font-bold text-gray-900">
-            {isEn ? "Welcome to ThumbsAd Insights!" : "ThumbsAd Insights'a Hoş Geldiniz!"}
+            {alreadyRegistered
+              ? (isEn ? "You are already registered" : "Zaten kayıtlısınız")
+              : (isEn ? "Welcome to ThumbsAd Insights!" : "ThumbsAd Insights\'a Hoş Geldiniz!")}
           </h3>
           <p className="text-gray-600 max-w-lg text-lg font-light leading-relaxed">
-            {isEn
+            {alreadyRegistered
+              ? (isEn ? "This email address is already on our list." : "Bu e-posta adresi zaten listemizde bulunuyor.")
+              : isEn
               ? "Your registration was successful. Welcome to ThumbsAd Insights!"
               : "Kaydınız başarıyla alındı. ThumbsAd Insights topluluğuna hoş geldiniz."}
           </p>

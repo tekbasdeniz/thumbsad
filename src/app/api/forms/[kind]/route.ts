@@ -39,8 +39,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ki
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });
-    await requireAcceptedSubmission(response);
-    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+    const acknowledgement = await requireAcceptedSubmission(response, "apps-script");
+    return NextResponse.json({ success: true, ...acknowledgement }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ success: false }, { status: 502 });
   }

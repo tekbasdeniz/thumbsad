@@ -21,7 +21,7 @@ it('connects the real form, real route and real GA4 helper; only the accepted sa
     }
     if (input === 'https://sheets.example.test/save') {
       upstreamCalls++;
-      return Response.json({ success: accepted });
+      return Response.json({ result: accepted ? "success" : "error" });
     }
     throw new Error('Unexpected network request');
   });
