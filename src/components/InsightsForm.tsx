@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useTransition, FormEvent, Suspense } from "react";
+import { useState, useTransition, useRef, FormEvent, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { requireAcceptedSubmission } from "@/lib/submission";
+import { trackAcceptedForm } from "@/lib/analytics";
 
 interface InsightsFormProps {
   lang?: "tr" | "en";
@@ -14,15 +16,18 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
   
   const isEn = lang ? lang === "en" : pathname.startsWith("/en");
 
+  const submissionState = useRef<'idle' | 'pending' | 'accepted'>('idle');
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submissionState.current !== "idle") return;
     setErrorMessage("");
 
     if (!consent) {
@@ -34,10 +39,12 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
       return;
     }
 
+    submissionState.current = "pending";
     const currentLang = isEn ? "EN" : "TR";
 
     const payload = {
       language: currentLang.toUpperCase(),
+      consent: true,
       fullName: fullName.trim(),
       email: email.trim().toLowerCase(),
       timestamp: new Date().toISOString(),
@@ -54,30 +61,19 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
 
     startTransition(async () => {
       try {
-        const endpoint = process.env.NEXT_PUBLIC_INSIGHTS_SHEET_URL;
-
-        if (!endpoint) {
-          throw new Error("Endpoint URL is not defined");
-        }
-
-        const response = await fetch(endpoint, {
+        const response = await fetch("/api/forms/insights", {
           method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=utf-8",
-          },
+          signal: AbortSignal.timeout(20000),
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-
-        if (!response.ok) {
-          throw new Error(`Insights submission failed (HTTP ${response.status})`);
-        }
-
-        // Preserve the existing JSON response contract without logging subscriber data.
-        await response.json();
-
+        const acknowledgement = await requireAcceptedSubmission(response);
+        setAlreadyRegistered(acknowledgement.alreadyRegistered);
+        submissionState.current = "accepted";
         setIsSubmitted(true);
-      } catch (err) {
-        console.error("InsightsForm submission error:", err);
+        if (!acknowledgement.alreadyRegistered) trackAcceptedForm("newsletter", isEn ? "en" : "tr");
+      } catch {
+        submissionState.current = "idle";
         setErrorMessage(
           isEn
             ? "Submission failed. Please try again later."
@@ -100,10 +96,14 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
             ✓
           </div>
           <h3 className="text-2xl font-bold text-gray-900">
-            {isEn ? "Welcome to ThumbsAd Insights!" : "ThumbsAd Insights'a Hoş Geldiniz!"}
+            {alreadyRegistered
+              ? (isEn ? "You are already registered" : "Zaten kayıtlısınız")
+              : (isEn ? "Welcome to ThumbsAd Insights!" : "ThumbsAd Insights\'a Hoş Geldiniz!")}
           </h3>
           <p className="text-gray-600 max-w-lg text-lg font-light leading-relaxed">
-            {isEn
+            {alreadyRegistered
+              ? (isEn ? "This email address is already on our list." : "Bu e-posta adresi zaten listemizde bulunuyor.")
+              : isEn
               ? "Your registration was successful. Welcome to ThumbsAd Insights!"
               : "Kaydınız başarıyla alındı. ThumbsAd Insights topluluğuna hoş geldiniz."}
           </p>
@@ -196,7 +196,7 @@ function InsightsFormContent({ lang }: InsightsFormProps) {
               </span>
             </label>
             {errorMessage && (
-              <p className="text-xs text-red-600 font-medium pl-7">{errorMessage}</p>
+              <p role="alert" className="text-xs text-red-600 font-medium pl-7">{errorMessage}</p>
             )}
           </div>
 

@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
+import { requireAcceptedSubmission } from '@/lib/submission';
+import { trackAcceptedForm } from '@/lib/analytics';
 
 interface WebinarRegisterModalProps {
   isOpen: boolean;
@@ -10,7 +12,7 @@ interface WebinarRegisterModalProps {
   lang?: 'tr' | 'en';
 }
 
-const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztAxAj9p27Af3twfxUYOapjhJ5HckRMmjTTV3sCzz0XM0APwDSD3ZQy7eNXMpqjjbD/exec";
+
 
 export default function WebinarRegisterModal({
   isOpen,
@@ -18,6 +20,8 @@ export default function WebinarRegisterModal({
   programTitle,
   lang = 'tr',
 }: WebinarRegisterModalProps) {
+  const submissionState = useRef<'idle' | 'pending' | 'accepted'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [marketingConsent, setMarketingConsent] = useState(false);
@@ -35,48 +39,40 @@ export default function WebinarRegisterModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (submissionState.current !== 'idle') return;
     if (!marketingConsent) {
       return;
     }
 
+    submissionState.current = 'pending';
+    setErrorMessage('');
     setIsSubmitting(true);
 
     try {
-      const scriptUrl = process.env.NEXT_PUBLIC_WEBINAR_SCRIPT_URL || DEFAULT_SCRIPT_URL;
-
-      if (!scriptUrl) {
-        throw new Error('Script URL is not defined');
-      }
-
-      await fetch(scriptUrl, {
+      const response = await fetch('/api/forms/webinar', {
         method: 'POST',
-        mode: 'no-cors',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          fullName,
-          email,
-          marketingConsent,
-          program: programTitle,
-          language: lang,
-        }),
+        signal: AbortSignal.timeout(20000),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, email, marketingConsent, program: programTitle, language: lang }),
       });
-
+      await requireAcceptedSubmission(response);
+      submissionState.current = 'accepted';
       setIsSuccess(true);
-    } catch (error) {
-      console.error('Error submitting form:', error);
-      alert(
-        lang === 'en'
-          ? 'An error occurred while registering. Please try again.'
-          : 'Kayıt sırasında bir hata oluştu. Lütfen tekrar deneyin.'
-      );
+      trackAcceptedForm('webinar', lang);
+    } catch {
+      submissionState.current = 'idle';
+      setErrorMessage(lang === 'en'
+        ? 'Registration could not be confirmed. Please try again later.'
+        : 'Kaydınız doğrulanamadı. Lütfen daha sonra tekrar deneyin.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
+    if (submissionState.current === 'pending') return;
+    submissionState.current = 'idle';
+    setErrorMessage('');
     setIsSuccess(false);
     setFullName('');
     setEmail('');
@@ -93,6 +89,7 @@ export default function WebinarRegisterModal({
       <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-8">
         <button
           onClick={handleClose}
+          disabled={isSubmitting}
           className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100 transition-all"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -209,12 +206,13 @@ export default function WebinarRegisterModal({
                       >
                         Aydınlatma Metni
                       </Link>
-                      'ni okudum; ThumbsAd tarafından AI, pazarlama ve growth içerikleri hakkında tarafıma e-posta gönderilmesini kabul ediyorum.
+                      &apos;ni okudum; ThumbsAd tarafından AI, pazarlama ve growth içerikleri hakkında tarafıma e-posta gönderilmesini kabul ediyorum.
                     </>
                   )}
                 </label>
               </div>
 
+              {errorMessage && <p role="alert" className="text-sm text-red-600">{errorMessage}</p>}
               <button
                 type="submit"
                 disabled={isSubmitting}
