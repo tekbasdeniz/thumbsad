@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { articlePath } from "@/lib/seo";
 import { urlFor } from "@/sanity/lib/image";
 
 interface BlogCardProps {
@@ -25,23 +26,7 @@ function getSlugString(slugProp: any): string {
     return str.trim();
 }
 
-function getDateParts(publishedAt?: string, createdAt?: string) {
-    let d: Date;
-    if (publishedAt) {
-        d = new Date(publishedAt);
-    } else if (createdAt) {
-        d = new Date(createdAt);
-    } else {
-        d = new Date();
-    }
-    if (isNaN(d.getTime())) {
-        d = new Date();
-    }
-    const year = String(d.getUTCFullYear());
-    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(d.getUTCDate()).padStart(2, '0');
-    return { year, month, day };
-}
+
 
 export default function BlogCard({ post, isEn, lang }: BlogCardProps) {
     if (!post) return null;
@@ -51,10 +36,8 @@ export default function BlogCard({ post, isEn, lang }: BlogCardProps) {
 
     // Dynamic slug & href construction (/insights or /en/insights)
     const slug = getSlugString(post?.slug);
-    const { year, month, day } = getDateParts(post?.publishedAt, post?._createdAt);
-    const href = isEnglish 
-        ? `/en/insights/${year}/${month}/${day}/${slug}` 
-        : `/insights/${year}/${month}/${day}/${slug}`;
+    const path = articlePath({ slug, publishedAt: post?.publishedAt, _createdAt: post?._createdAt });
+    const href = path ? `${isEnglish ? "/en" : ""}/${path}` : (isEnglish ? "/en/insights" : "/insights");
 
     // Language-aware fields (title, excerpt, category)
     const title = post?.title || (isEnglish ? post?.en?.title : post?.tr?.title) || (isEnglish ? "Untitled" : "Başlıksız");

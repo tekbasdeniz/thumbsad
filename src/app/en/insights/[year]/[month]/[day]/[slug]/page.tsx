@@ -1,7 +1,7 @@
-import { localizedMetadata, SITE_URL, safeJsonLd } from "@/lib/seo";
+import { localizedMetadata, SITE_URL, safeJsonLd, articlePath, articleLanguages, localizedUrls, breadcrumbSchema } from "@/lib/seo";
 import { Metadata } from 'next';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { client } from '@/sanity/lib/client';
 import { getLocalizedPostBySlugQuery, getAllPostPathsQuery } from '@/sanity/lib/queries';
 import { urlFor } from '@/sanity/lib/image';
@@ -60,8 +60,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         if (!post) {
             return { title: 'Insight Not Found | ThumbsAd' };
         }
-        const articlePath = `insights/${resolvedParams.year}/${resolvedParams.month}/${resolvedParams.day}/${resolvedParams.slug}`;
-        return localizedMetadata(articlePath, "en", `${post.title} | ThumbsAd Insights`, post.excerpt_en || post.excerpt || "ThumbsAd Insights");
+        const path = articlePath(post);
+        if (!path) return { robots: { index: false, follow: true } };
+        const available = articleLanguages(post);
+        const image = post.mainImage?.asset ? urlFor(post.mainImage).width(1200).url() : null;
+        return localizedMetadata(path, "en", `${post.title} | ThumbsAd Insights`, post.excerpt_en || post.excerpt || "ThumbsAd Insights", {
+          available, image, article: true, publishedAt: post.publishedAt || post._createdAt, updatedAt: post._updatedAt,
+        });
     } catch (error) {
         console.error('Error generating metadata for insights detail (EN):', error);
         return { title: 'Insights | ThumbsAd' };
@@ -87,6 +92,11 @@ export default async function Page({ params }: PageProps) {
     if (!post) {
         notFound();
     }
+    const canonicalPath = articlePath(post);
+    if (!canonicalPath) notFound();
+    const requestedPath = `insights/${year}/${month}/${day}/${encodeURIComponent(slug)}`;
+    if (requestedPath !== canonicalPath) permanentRedirect(`/en/${canonicalPath}`);
+
 
     // 5 Core Fields (Localized): category_en, title, excerpt_en, author, publishedAt
     const categoryName = post?.category_en || post?.category || post?.categories?.[0]?.title || 'Insights';
@@ -115,7 +125,7 @@ export default async function Page({ params }: PageProps) {
         }
     }
 
-    const articleUrl = `${SITE_URL}/en/insights/${year}/${month}/${day}/${slug}`;
+    const articleUrl = localizedUrls(canonicalPath)["en"];
     const articleSchema = {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -123,16 +133,18 @@ export default async function Page({ params }: PageProps) {
         description: excerpt,
         inLanguage: "en",
         mainEntityOfPage: articleUrl,
-        author: { "@type": "Person", name: authorName },
+        author: { "@type": /ThumbsAd/i.test(authorName) ? "Organization" : "Person", name: authorName },
         publisher: { "@type": "Organization", name: "ThumbsAd", url: SITE_URL },
-        ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
+        ...((post.publishedAt || post._createdAt) ? { datePublished: post.publishedAt || post._createdAt } : {}),
+        ...(post._updatedAt ? { dateModified: post._updatedAt } : {}),
         ...(imageUrl ? { image: imageUrl } : {}),
     };
 
     return (
         <>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }} />
-        <main className="w-full bg-white">
+        {articleLanguages(post).includes("en") && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(articleSchema) }} />}
+        {articleLanguages(post).includes("en") && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema("en", [{ name: "Insights", path: "insights" }, { name: title, path: canonicalPath }])) }} />}
+        <div className="w-full bg-white">
             <article className="w-full max-w-4xl mx-auto px-6 pt-16 md:pt-20 pb-12 md:pb-16">
                 {/* 1. English Category name at top (category_en - plain text) */}
                 <span className="text-xs md:text-sm font-semibold text-[#0a246b] uppercase tracking-wider block">
@@ -179,7 +191,7 @@ export default async function Page({ params }: PageProps) {
                 {/* 7. Insights CTA Banner */}
                 <InsightsCTA lang="en" />
             </article>
-        </main>
+        </div>
         </>
     );
 }

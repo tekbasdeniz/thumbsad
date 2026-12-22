@@ -32,6 +32,7 @@ export default function ContactSection({ isPage = false, lang }: { isPage?: bool
     return null;
   }
 
+  const Heading = isPage ? "h1" : "h2";
   return (
     <section className={`${isPage ? 'w-full py-0' : 'bg-gray-50 border-t border-gray-100 py-16 md:py-24'} px-6 relative overflow-hidden`}>
       <div className="absolute top-0 right-0 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-30 -mr-20 -mt-20 pointer-events-none"></div>
@@ -39,9 +40,9 @@ export default function ContactSection({ isPage = false, lang }: { isPage?: bool
 
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-12 justify-between items-center relative z-10">
         <div className="max-w-2xl text-center md:text-left">
-          <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-gray-900 mb-6">
+          <Heading className="text-3xl md:text-5xl font-bold tracking-tight text-gray-900 mb-6">
             {text.title}
-          </h2>
+          </Heading>
           <p className="text-lg text-gray-500 leading-relaxed max-w-xl">
             {text.description}
           </p>

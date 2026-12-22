@@ -1,5 +1,5 @@
 
-import { localizedMetadata, SITE_URL, safeJsonLd } from "@/lib/seo";
+import { localizedMetadata, SITE_URL, safeJsonLd, breadcrumbSchema } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -82,6 +82,7 @@ export default async function EducationDetailPageEN({
           __html: safeJsonLd(courseSchema),
         }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema("en", [{ name: "Educations", path: "educations" }, { name: education.title.en, path: `educations/${education.slug}` }])) }} />
 
       <div className="min-h-screen bg-[#f8fafc] pt-32 pb-24 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm p-8 sm:p-10 border border-gray-100 space-y-8">

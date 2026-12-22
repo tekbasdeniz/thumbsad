@@ -7,8 +7,8 @@ export const metadata = localizedMetadata("capabilities", "en", "Capabilities | 
 
 export default function CapabilitiesPageEn() {
   return (
-    <main className="pt-16 md:pt-20">
+    <div className="pt-16 md:pt-20">
       <Capabilities lang="en" isHome={false} />
-    </main>
+    </div>
   );
 }

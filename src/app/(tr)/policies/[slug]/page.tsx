@@ -1,3 +1,12 @@
+import { localizedMetadata, POLICY_SLUGS } from "@/lib/seo";
+import { notFound } from "next/navigation";
+const policyTitles: Record<string, string> = {"cookie-policy": "Çerez Politikası", "privacy-policy": "Gizlilik Politikası", "terms-of-use": "Kullanım Şartları", "data-protection-privacy": "Veri Koruma ve Gizlilik", "distance-sales-and-refund": "Mesafeli Satış Sözleşmesi & İptal ve İade Koşulları", "disclaimer": "Sorumluluk Reddi", "copyright-trademark-notice": "Telif Hakkı ve Ticari Marka Bildirimi"};
+export function generateStaticParams() { return POLICY_SLUGS.map(slug => ({slug})); }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!Object.hasOwn(policyTitles, slug)) return { robots: { index: false, follow: true } };
+  return localizedMetadata(`policies/${slug}`, "tr", `${policyTitles[slug]} | ThumbsAd`, `ThumbsAd resmi politika belgesi: ${policyTitles[slug]}`);
+}
 import React from "react";
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -192,15 +201,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
 
   const policy = policies[slug];
   
-  if (!policy) {
-    return (
-      <div className="w-full min-h-[70vh] flex flex-col items-center bg-white px-6 py-24 md:py-32">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-black mb-8 border-b pb-4">
-          Sayfa Bulunamadı
-        </h1>
-      </div>
-    );
-  }
+  if (!Object.hasOwn(policies, slug) || !policy) notFound();
 
   return (
     <div className="w-full min-h-[70vh] flex flex-col justify-center items-center bg-white px-6 pt-16 md:pt-20 pb-12 md:pb-16">

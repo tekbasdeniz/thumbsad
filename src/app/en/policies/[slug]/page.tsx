@@ -1,3 +1,12 @@
+import { localizedMetadata, POLICY_SLUGS } from "@/lib/seo";
+import { notFound } from "next/navigation";
+const policyTitles: Record<string, string> = {"cookie-policy": "Cookie Policy", "privacy-policy": "Privacy Policy", "terms-of-use": "Terms of Use", "data-protection-privacy": "Data Protection & Privacy", "distance-sales-and-refund": "Distance Sales Agreement & Cancellation/Refund Policy", "disclaimer": "Disclaimer", "copyright-trademark-notice": "Copyright & Trademark Notice"};
+export function generateStaticParams() { return POLICY_SLUGS.map(slug => ({slug})); }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!Object.hasOwn(policyTitles, slug)) return { robots: { index: false, follow: true } };
+  return localizedMetadata(`policies/${slug}`, "en", `${policyTitles[slug]} | ThumbsAd`, `Official ThumbsAd policy: ${policyTitles[slug]}`);
+}
 import React from "react";
 
 export default async function PolicyPageEn({ params }: { params: Promise<{ slug: string }> }) {
@@ -193,15 +202,7 @@ export default async function PolicyPageEn({ params }: { params: Promise<{ slug:
 
   const policy = policies[slug];
   
-  if (!policy) {
-    return (
-      <div className="w-full min-h-[70vh] flex flex-col justify-center items-center bg-white px-6 py-24 md:py-32">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-black mb-8 border-b pb-4">
-          Page Not Found
-        </h1>
-      </div>
-    );
-  }
+  if (!Object.hasOwn(policies, slug) || !policy) notFound();
 
   return (
     <div className="w-full min-h-[70vh] flex flex-col justify-center items-center bg-white px-6 pt-16 md:pt-20 pb-12 md:pb-16">

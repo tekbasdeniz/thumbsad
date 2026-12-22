@@ -21,7 +21,7 @@ export default async function InsightsPageTr() {
     }
 
     return (
-        <main className="w-full bg-white">
+        <div className="w-full bg-white">
             <section className="w-full pt-16 pb-4 sm:pt-24 sm:pb-8 md:pt-28 md:pb-12 px-5 md:px-12 bg-white">
                 <div className="max-w-5xl mx-auto text-center space-y-2 md:space-y-4">
                     <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-gray-900">
@@ -50,7 +50,7 @@ export default async function InsightsPageTr() {
                     )}
                 </div>
             </section>
-        </main>
+        </div>
     );
 }
 

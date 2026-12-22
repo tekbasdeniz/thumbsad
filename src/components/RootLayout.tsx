@@ -5,7 +5,7 @@ import Script from "next/script";
 import Navbar from "@/components/navbar/navbar";
 import Footer from "@/components/footer/footer";
 import ContactSection from "@/components/sections/ContactSection";
-import "./globals.css";
+import "@/app/globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "ThumbsAd | İleri Düzey Dijital Projeler İçin AI Growth Partner",
   description:
@@ -30,13 +30,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({
-  children,
+  children, lang,
 }: Readonly<{
   children: React.ReactNode;
+  lang: "tr" | "en";
 }>) {
   return (
     <html
-      lang="tr"
+      lang={lang}
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
       <head>
@@ -58,12 +59,21 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLd({
             "@context": "https://schema.org",
             "@type": "Organization",
+            "@id": `${SITE_URL}/#organization`,
             name: "ThumbsAd",
             url: SITE_URL,
+            email: "info@thumbsad.com",
+            telephone: "+90 212 955 00 63",
+            sameAs: ["https://www.linkedin.com/company/thumbsad/", "https://www.instagram.com/thumbsad/", "https://www.facebook.com/ThumbsAd/", "https://www.youtube.com/@thumbsad"],
             logo: `${SITE_URL}/images/thumbsad-logo.webp`,
             description: "AI Growth Partner for digital marketing, growth strategy and AI transformation.",
           }) }}
         />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
+          "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`,
+          name: "ThumbsAd", url: SITE_URL, inLanguage: ["tr", "en"],
+          publisher: { "@id": `${SITE_URL}/#organization` },
+        }) }} />
         <link
           rel="icon"
           href="/images/thumbsad-logo.webp"
