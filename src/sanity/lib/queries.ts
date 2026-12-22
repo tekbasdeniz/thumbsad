@@ -29,6 +29,9 @@ export const getLocalizedPostsQuery = defineQuery(`
     )),
     publishedAt,
     _createdAt,
+    _updatedAt,
+    "hasTR": defined(titleTR) && count(coalesce(contentTR, [])) > 0,
+    "hasEN": defined(titleEN) && count(coalesce(contentEN, [])) > 0,
     "slug": slug.current,
     mainImage,
     readingTime,
@@ -45,7 +48,7 @@ export const getLocalizedPostsQuery = defineQuery(`
  * Parametreler: $slug (string), $lang ("tr" | "en")
  */
 export const getLocalizedPostBySlugQuery = defineQuery(`
-  *[_type == "post" && (slug.current == $slug || slug.current == $slug + " " || slug.current match $slug)][0] {
+  *[_type == "post" && (slug.current == $slug || slug.current == $slug + " ")][0] {
     _id,
     "title": select(
       $lang == "en" => coalesce(titleEN, titleTR, "Untitled"),
@@ -69,6 +72,9 @@ export const getLocalizedPostBySlugQuery = defineQuery(`
     )),
     publishedAt,
     _createdAt,
+    _updatedAt,
+    "hasTR": defined(titleTR) && count(coalesce(contentTR, [])) > 0,
+    "hasEN": defined(titleEN) && count(coalesce(contentEN, [])) > 0,
     "content": select(
       $lang == "en" => coalesce(contentEN, contentTR, []),
       coalesce(contentTR, contentEN, [])
@@ -91,7 +97,10 @@ export const getAllPostPathsQuery = defineQuery(`
   *[_type == "post" && defined(slug.current)] {
     "slug": slug.current,
     publishedAt,
-    _createdAt
+    _createdAt,
+    _updatedAt,
+    "hasTR": defined(titleTR) && count(coalesce(contentTR, [])) > 0,
+    "hasEN": defined(titleEN) && count(coalesce(contentEN, [])) > 0
   }
 `)
 

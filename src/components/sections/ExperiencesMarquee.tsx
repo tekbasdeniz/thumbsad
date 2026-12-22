@@ -140,6 +140,7 @@ export default function ExperiencesMarquee({
   const pathname = usePathname() || "";
   const activeLang = lang || (pathname.startsWith("/en") ? "en" : "tr");
   const isEn = activeLang === "en";
+  const Heading = hideButton ? "h1" : "h2";
 
   return (
     <section id="experiences" className={`w-full overflow-hidden bg-gray-50 ${hideButton ? 'pt-2 pb-10 md:pt-4 md:pb-16' : 'py-16 md:py-24 border-y border-gray-100'} flex flex-col items-center gap-10 md:gap-14`}>
@@ -147,9 +148,9 @@ export default function ExperiencesMarquee({
       {/* SECTION HEADER (IF NOT HIDDEN) */}
       {!hideHeader && (
         <div className="flex flex-col items-center gap-4 text-center px-6">
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-black">
+          <Heading className="text-4xl md:text-5xl font-bold tracking-tight text-black">
             {isEn ? "Experiences" : "Deneyimler"}
-          </h2>
+          </Heading>
         </div>
       )}
 

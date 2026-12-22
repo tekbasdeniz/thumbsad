@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_URL, safeJsonLd } from "@/lib/seo";
 import Link from 'next/link';
 import { usePathname } from "next/navigation";
 
@@ -210,16 +211,24 @@ const Capabilities = ({ lang, isHome = false }: CapabilitiesProps) => {
     const items = isEn ? CAPABILITIES_LIST_EN : CAPABILITIES_LIST_TR;
     const displayItems = isHome ? items.slice(0, 3) : items;
 
+    const Heading = isHome ? "h2" : "h1";
     return (
         <section id="capabilities" className={`w-full ${isHome ? 'py-16 md:py-24 border-t border-gray-100' : 'pt-2 pb-12 md:pt-4 md:pb-16'} bg-white`}>
+            {!isHome && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd({
+                "@context": "https://schema.org", "@graph": items.map(item => ({
+                    "@type": "Service", name: item.title, description: item.description,
+                    serviceType: item.title, provider: { "@id": `${SITE_URL}/#organization` },
+                    url: `${SITE_URL}${isEn ? "/en" : ""}/capabilities`,
+                })),
+            }) }} />}
             <div className="container mx-auto px-6 md:px-12">
                 <div className="flex flex-col gap-10 md:gap-16">
                     {/* Header */}
                     <div className="flex flex-col items-center text-center gap-6">
                         <div className="space-y-4 max-w-2xl">
-                            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-black">
+                            <Heading className="text-4xl md:text-5xl font-bold tracking-tight text-black">
                                 {title}
-                            </h2>
+                            </Heading>
                             <p className="text-lg md:text-xl text-gray-500 leading-relaxed font-light mx-auto max-w-2xl">
                                 {subtitle}
                             </p>

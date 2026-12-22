@@ -7,8 +7,8 @@ export const metadata = localizedMetadata("capabilities", "tr", "Uzmanlıklarım
 
 export default function CapabilitiesPageTr() {
   return (
-    <main className="pt-16 md:pt-20">
+    <div className="pt-16 md:pt-20">
       <Capabilities lang="tr" isHome={false} />
-    </main>
+    </div>
   );
 }

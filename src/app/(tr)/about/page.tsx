@@ -7,9 +7,9 @@ export const metadata = localizedMetadata("about", "tr", "Hakkımızda | ThumbsA
 
 export default function AboutPageTr() {
   return (
-    <main className="w-full min-h-screen bg-white text-gray-900 pt-16 md:pt-20 pb-12">
+    <div className="w-full min-h-screen bg-white text-gray-900 pt-16 md:pt-20 pb-12">
       <AboutDetail lang="tr" />
-    </main>
+    </div>
   );
 }
 

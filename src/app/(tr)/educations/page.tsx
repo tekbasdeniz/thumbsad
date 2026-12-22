@@ -6,7 +6,7 @@ import {
   activeWorkshop,
   openEducations,
   corporateEducations,
-} from "../../data/educations";
+} from "@/data/educations";
 
 export const metadata = localizedMetadata(
   "educations",

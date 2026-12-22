@@ -237,6 +237,8 @@ export default function ColorBends({
       window.addEventListener("resize", handleResize);
     }
 
+    let visible = true;
+    let observer: IntersectionObserver | null = null;
     const loop = () => {
       const now = performance.now();
       const dt = (now - lastTime) * 0.001;
@@ -256,12 +258,17 @@ export default function ColorBends({
       const amt = Math.min(1, dt * pointerSmoothRef.current);
       cur.lerp(tgt, amt);
       material.uniforms.uPointer.value.copy(cur);
-      renderer.render(scene, camera);
+      if (visible && !document.hidden) renderer.render(scene, camera);
       rafRef.current = requestAnimationFrame(loop);
     };
     rafRef.current = requestAnimationFrame(loop);
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? true; });
+      observer.observe(container);
+    }
 
     return () => {
+      observer?.disconnect();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (resizeObserverRef.current) {
         resizeObserverRef.current.disconnect();
