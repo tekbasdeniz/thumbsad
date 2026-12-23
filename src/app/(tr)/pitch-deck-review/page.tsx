@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PitchDeckReview from "@/components/PitchDeckReview";
-import { intakeConfig } from "@/lib/pitch-deck-intake";
+import { configuredPaytrLink, intakeConfig } from "@/lib/pitch-deck-intake";
 import { isPitchDeckPreview, isPitchDeckProduction } from "@/lib/pitch-deck-preview";
 import { previewMeasurementId } from "@/lib/pitch-deck-analytics";
 
@@ -18,5 +18,5 @@ export default function Page() {
   const preview = isPitchDeckPreview();
   const storageReady = Boolean(intakeConfig());
   if (!preview && !isPitchDeckProduction()) notFound();
-  return <PitchDeckReview language="tr" preview={preview} storageReady={storageReady} measurementId={preview ? previewMeasurementId(process.env.PITCH_DECK_PREVIEW_GA4_ID) : undefined} />;
+  return <PitchDeckReview language="tr" preview={preview} storageReady={storageReady} paymentEnabled={storageReady && (preview || Boolean(configuredPaytrLink()))} measurementId={preview ? previewMeasurementId(process.env.PITCH_DECK_PREVIEW_GA4_ID) : undefined} />;
 }

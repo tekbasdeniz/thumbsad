@@ -44,7 +44,12 @@ const copy = {
     accepted: "Örnek başvuru sunucuda doğrulandı.",
     acceptedDetail: "Bu önizleme başvuru kaydı veya tahsilat oluşturmaz.",
     order: "Paket özeti", payment: "PayTR ile öde",
-    paymentNote: "Ödeme, PayTR yazılı kapsam teyidi ve uygunluk onayından sonra açılır.",
+    paymentNote: "Ödeme, başvurunun uygunluğu onaylandıktan sonra açılır.",
+    paymentCheck: "Ödeme durumunu kontrol et", paymentChecking: "Kontrol ediliyor…",
+    paymentWaiting: "Bu referans için ödeme henüz açılmadı. Referansını kontrol edip daha sonra tekrar dene.",
+    paymentUnavailable: "Ödeme durumu kontrol edilemedi. Başvuru referansını kontrol edip tekrar dene.",
+    checkoutTotal: "5.880 TL (KDV dahil)", checkoutQuantity: "PayTR ekranında adedi 1 olarak bırak.",
+    checkoutDemo: "Test ödeme adımını aç", checkoutDemoNote: "Bu adımda tahsilat yapılmaz.",
     metrics: "GA4 önizleme kontrolü", optional: "Ayrı test akışına veri gönder",
     localMetrics: "Olaylar bu önizlemede test amaçlı görüntüleniyor. Üretim GA4 akışı kapalı.",
     connectedMetrics: "Test akışı aktif. Yeni olaylar GA4 DebugView’a gönderilir.",
@@ -89,7 +94,12 @@ const copy = {
     accepted: "The server validated the sample application.",
     acceptedDetail: "This preview does not create a stored application or a payment.",
     order: "Package summary", payment: "Pay with PayTR",
-    paymentNote: "Payment opens after PayTR gives written approval for this service and the application is accepted.",
+    paymentNote: "Payment opens after your application is approved.",
+    paymentCheck: "Check payment status", paymentChecking: "Checking…",
+    paymentWaiting: "Payment is pending for this reference. Check your reference and try again later.",
+    paymentUnavailable: "We couldn’t check payment status. Check your application reference and try again.",
+    checkoutTotal: "TRY 5,880 (VAT included)", checkoutQuantity: "Keep the quantity set to 1 at PayTR checkout.",
+    checkoutDemo: "Open test checkout", checkoutDemoNote: "This test does not charge a payment.",
     metrics: "GA4 preview check", optional: "Send events to the separate test stream",
     localMetrics: "This preview displays test events locally. The production GA4 stream is disabled.",
     connectedMetrics: "The test stream is active. New events are sent to GA4 DebugView.",
@@ -109,8 +119,8 @@ const copy = {
 type TagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
 type Feedback = "accepted" | "error" | "missing" | null;
 
-export default function PitchDeckReview({ language, preview, storageReady, measurementId }: {
-  language: Language; preview: boolean; storageReady: boolean; measurementId?: string;
+export default function PitchDeckReview({ language, preview, storageReady, paymentEnabled, measurementId }: {
+  language: Language; preview: boolean; storageReady: boolean; paymentEnabled: boolean; measurementId?: string;
 }) {
   const t = copy[language];
   const canApply = preview || storageReady;
@@ -121,12 +131,17 @@ export default function PitchDeckReview({ language, preview, storageReady, measu
   const [loadingSample, setLoadingSample] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [receipt, setReceipt] = useState("");
+  const [paymentReference, setPaymentReference] = useState("");
+  const [paymentURL, setPaymentURL] = useState("");
+  const [paymentStatus, setPaymentStatus] = useState<"waiting" | "unavailable" | null>(null);
+  const [checkingPayment, setCheckingPayment] = useState(false);
   const submissionId = useRef("");
   const once = useRef(new Set<PitchDeckEvent>());
   const sentOnce = useRef(new Set<PitchDeckEvent>());
   const enabled = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const sending = useRef(false);
+  const checking = useRef(false);
 
   function track(event: PitchDeckEvent, single = false) {
     if (single && once.current.has(event)) return;
@@ -184,6 +199,31 @@ export default function PitchDeckReview({ language, preview, storageReady, measu
     track("view_item", true);
   }
 
+  async function checkPayment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!paymentEnabled || checking.current) return;
+    checking.current = true;
+    setCheckingPayment(true);
+    setPaymentURL("");
+    setPaymentStatus(null);
+    try {
+      const response = await fetch("/api/pitch-deck-review/payment-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: paymentReference.trim().toLowerCase() }),
+      });
+      if (!response.ok) throw new Error("PAYMENT_STATUS_UNAVAILABLE");
+      const result = await response.json();
+      if (result.approved === true && typeof result.url === "string") setPaymentURL(result.url);
+      else setPaymentStatus("waiting");
+    } catch {
+      setPaymentStatus("unavailable");
+    } finally {
+      checking.current = false;
+      setCheckingPayment(false);
+    }
+  }
+
   async function loadSample() {
     if (!form.current || loadingSample || sending.current) return;
     setLoadingSample(true);
@@ -233,7 +273,14 @@ export default function PitchDeckReview({ language, preview, storageReady, measu
       const result = await response.json();
       const stored = result.stored === true && result.id === submissionId.current;
       if (storageReady && !stored) throw new Error("INTAKE_RECORD_MISSING");
-      if (stored) setReceipt(result.id);
+      if (stored) {
+        setReceipt(result.id);
+        if (!checking.current) {
+          setPaymentReference(result.id);
+          setPaymentURL("");
+          setPaymentStatus(null);
+        }
+      }
       setFeedback("accepted");
       track("generate_lead", true);
     } catch {
@@ -333,13 +380,37 @@ export default function PitchDeckReview({ language, preview, storageReady, measu
               </> : feedback === "missing" ? (preview ? t.fileMissing : t.liveMissing) : (preview ? t.rejected : t.liveRejected)}
             </div>}
           </form> : <p className={panel}>{t.intakeClosed}</p>}
-          <aside className={panel}>
+          <aside id="payment" className={`${panel} scroll-mt-24`}>
             <h3 className="text-lg font-bold">{t.order}</h3>
             <p className="mt-3 text-xl font-bold text-[#0a246b]">{t.price} <span className="text-sm">{t.priceSuffix}</span></p>
             <p className="mt-2 text-sm text-slate-600">{t.timing}</p>
             <p className="mt-2 text-sm font-semibold">{t.session}</p>
-            <button type="button" disabled className="mt-5 min-h-11 w-full cursor-not-allowed rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-500">{t.payment}</button>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">{t.paymentNote}</p>
+            <p className="mt-5 text-sm leading-relaxed text-slate-600">{t.paymentNote}</p>
+            {paymentEnabled && <form onSubmit={checkPayment} className="mt-3 space-y-2">
+              <label className="block text-sm font-semibold">
+                {t.receipt}
+                <input type="text" value={paymentReference} required maxLength={42} disabled={checkingPayment}
+                  autoCapitalize="none" spellCheck={false} autoComplete="off" className={inputStyle}
+                  onChange={event => {
+                    setPaymentReference(event.target.value);
+                    setPaymentURL("");
+                    setPaymentStatus(null);
+                  }} />
+              </label>
+              <button type="submit" disabled={checkingPayment} className={`${secondary} w-full disabled:opacity-60`}>
+                {checkingPayment ? t.paymentChecking : t.paymentCheck}
+              </button>
+            </form>}
+            <div className="mt-3" aria-live="polite">
+              {paymentStatus && <p className="mb-3 text-sm text-slate-700">{paymentStatus === "waiting" ? t.paymentWaiting : t.paymentUnavailable}</p>}
+              {paymentURL ? <>
+                <a className={`${primary} w-full gap-1.5`} href={paymentURL} target={preview ? undefined : "_blank"}
+                  rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={() => track("begin_checkout")}>
+                  {preview ? t.checkoutDemo : <>{t.payment} <span>· {t.checkoutTotal}</span></>}
+                </a>
+                <p className="mt-2 text-xs text-slate-600">{preview ? t.checkoutDemoNote : t.checkoutQuantity}</p>
+              </> : <button type="button" disabled className="min-h-11 w-full cursor-not-allowed rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-500">{t.payment}</button>}
+            </div>
           </aside>
         </div>
         {preview ? <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">

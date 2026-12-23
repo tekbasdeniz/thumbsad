@@ -8,6 +8,7 @@ export type PitchDeckEvent =
   | "sample_report_view"
   | "application_start"
   | "generate_lead"
+  | "begin_checkout"
   | "application_error";
 
 export function previewMeasurementId(value: string | undefined): string | undefined {
@@ -18,7 +19,7 @@ export function previewMeasurementId(value: string | undefined): string | undefi
 
 export function pitchDeckEventParams(event: PitchDeckEvent, language: "tr" | "en", debug = true) {
   const base = { form_id: "pitch_deck_gtm_review", language, ...(debug ? { debug_mode: true } : {}) };
-  if (event === "view_item") {
+  if (event === "view_item" || event === "begin_checkout") {
     return {
       ...base,
       currency: "TRY",
