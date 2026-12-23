@@ -35,13 +35,14 @@ export default function RootLayout({
   children: React.ReactNode;
   lang: "tr" | "en";
 }>) {
+  const useProductionAnalytics = process.env.VERCEL_ENV === "production";
   return (
     <html
       lang={lang}
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
       <head>
-        <Script
+        {useProductionAnalytics && <Script
           id="google-tag-manager"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
@@ -53,7 +54,7 @@ export default function RootLayout({
               })(window,document,'script','dataLayer','GTM-WS2FTHVL');
             `,
           }}
-        />
+        />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd({
@@ -90,6 +91,7 @@ export default function RootLayout({
           href="/images/thumbsad-logo.webp"
         />
 
+        {useProductionAnalytics && <>
         <script
           async
           src="https://www.googletagmanager.com/gtag/js?id=G-MM1PQ30MY0"
@@ -105,10 +107,11 @@ export default function RootLayout({
             `,
           }}
         />
+        </>}
       </head>
 
       <body className="min-h-screen flex flex-col font-sans bg-white selection:bg-black selection:text-white">
-        <noscript>
+        {useProductionAnalytics && <noscript>
           <iframe
             title="Google Tag Manager"
             src="https://www.googletagmanager.com/ns.html?id=GTM-WS2FTHVL"
@@ -116,7 +119,7 @@ export default function RootLayout({
             width="0"
             style={{ display: "none", visibility: "hidden" }}
           />
-        </noscript>
+        </noscript>}
         <Navbar />
         <main className="flex-1 pt-24">{children}</main>
         <ContactSection />

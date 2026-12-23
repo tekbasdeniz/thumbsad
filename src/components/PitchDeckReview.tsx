@@ -1,0 +1,360 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { requireAcceptedSubmission } from "@/lib/submission";
+import { pitchDeckEventParams, PRODUCTION_ID, type PitchDeckEvent } from "@/lib/pitch-deck-analytics";
+import { MAX_PITCH_DECK_BYTES, PITCH_DECK_SAMPLE_NAME, PITCH_DECK_SAMPLE_URL } from "@/lib/pitch-deck-preview";
+
+const primary = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0a246b] px-5 py-3 text-sm font-bold text-white hover:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+const secondary = "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-[#0a246b] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+const inputStyle = "mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600";
+const panel = "rounded-2xl border border-slate-200 bg-white p-5 sm:p-7";
+
+type Language = "tr" | "en";
+
+const copy = {
+  tr: {
+    capabilities: "Uzmanlıklarımız",
+    consulting: "AI Growth Danışmanlığı",
+    headline: "Yatırımcı görüşmesi veya Demo Day öncesinde hangi slaytları düzelteceğini ve hangi müşteri varsayımını test edeceğini netleştir.",
+    price: "4.900 TL", priceSuffix: "+ KDV / deck",
+    timing: "15 slayta kadar · Yazılı kabulden sonra 2 iş gününde notlu PDF",
+    apply: "İncelemeye başvur", sample: "Örnek raporu gör",
+    fake: "SlotFill · Kurgusal rapordan bir kesit",
+    slide: "Slayt 7 · Müşteri kanıtı", insight: "6 demo talebi. Kaçı denedi, kaçı ödeme yaptı?",
+    test: "7 günlük müşteri testi", testBody: "Beş uygun salona aynı ücretli pilotu teklif et. Gerçek ödemeyi ve kurulum süresini ayrı kaydet.",
+    deliverables: "Pakete neler dahil?",
+    cards: [
+      ["3 öncelikli düzeltme", "Slayt bazında nereden başlayacağını ve her değişikliğin gerekçesini gör."],
+      ["3 yatırımcı sorusu", "Yatırımcının veya jürinin hangi kanıtı isteyeceğine hazırlan."],
+      ["1 müşteri testi", "İlk alıcı, teklif ve başarı ölçütü belli bir yedi günlük test uygula."],
+    ],
+    session: "Bir defaya mahsus 30 dakika uygulama danışmanlığı",
+    sessionBody: "Raporu aldıktan sonra 30 dakikalık görüşmede önerilen aksiyonları nasıl uygulayacağını ve ilk müşteri testini nasıl başlatacağını birlikte netleştiririz. Görüşme paket fiyatına dahildir.",
+    reviewer: "Eğitmen, girişimci mentoru ve GTM stratejisti",
+    formTitle: "Kurucu ve sunum bilgileri",
+    preview: "Önizleme · Kurgusal verilerle test",
+    formNote: "Örnek brief’i ve PDF’yi kullanarak sunucu doğrulamasını dene. Önizlemede başvuru veya dosya saklanmaz.",
+    name: "Ad soyad", startup: "Girişim adı", email: "Örnek e-posta", stage: "Aşama", other: "Diğer",
+    select: "Seç", audience: "Sunum kitlesi", demoDay: "Demo Day jürisi", investor: "Yatırımcı", date: "Sunum tarihi",
+    demo: "Demo bağlantısı", hypothesis: "İlk müşteri hipotezi", deck: "Örnek PDF",
+    fill: "Örnek brief ve PDF’yi ekle", send: "Örnek başvuruyu doğrula", pending: "Doğrulanıyor…",
+    fileMissing: "Örnek PDF’yi ekle.", rejected: "Örnek brief’i ve verilen PDF’yi kullanıp tekrar dene.",
+    accepted: "Örnek başvuru sunucuda doğrulandı.",
+    acceptedDetail: "Bu önizleme başvuru kaydı veya tahsilat oluşturmaz.",
+    order: "Paket özeti", payment: "PayTR ile öde",
+    paymentNote: "Ödeme, PayTR yazılı kapsam teyidi ve uygunluk onayından sonra açılır.",
+    metrics: "GA4 önizleme kontrolü", optional: "Ayrı test akışına veri gönder",
+    localMetrics: "Olaylar bu önizlemede test amaçlı görüntüleniyor. Üretim GA4 akışı kapalı.",
+    connectedMetrics: "Test akışı aktif. Yeni olaylar GA4 DebugView’a gönderilir.",
+    qaNote: "Örnek brief ve PDF ile doğrulama yap. Test kaydı ayrı QA klasörüne yazılır.",
+    liveNote: "Brief ve okunabilir PDF’yi paylaş. Başvurunun uygunluğu incelendikten sonra e-posta adresin üzerinden dönüş yapılır.",
+    liveEmail: "E-posta", liveDeck: "Pitch deck PDF · en fazla 15 slayt, 3,5 MB", liveSend: "Başvuruyu gönder",
+    liveMissing: "PDF dosyanı ekle.", liveRejected: "Bilgileri ve PDF’yi kontrol edip tekrar dene. Başvuru henüz kaydedilmedi.",
+    liveAccepted: "Başvurun kaydedildi.", liveAcceptedDetail: "Uygunluk değerlendirmesinin ardından e-posta adresine dönüş yapılır.",
+    qaSaved: "Kurgusal brief ve PDF ayrı QA klasörüne kaydedildi.", receipt: "Başvuru referansı",
+    privacy: "Başvuruya ilişkin veri koruma ve gizlilik açıklamasını okudum.", privacyLink: "Veri Koruma ve Gizlilik",
+    deckLimit: "PDF’nin okunabilir ve en fazla 15 slayt olduğunu onaylıyorum.",
+    intakeClosed: "Başvuru formu henüz açık değil.", intakeStatus: "Başvuru durumu",
+    analytics: "İsteğe bağlı kullanım ölçümü", analyticsEnable: "Bu sayfadaki etkileşimlerin ölçülmesine izin ver", analyticsActive: "Bu sayfada kullanım ölçümü etkin.",
+  },
+  en: {
+    capabilities: "Capabilities",
+    consulting: "AI Growth Consulting",
+    headline: "Before your investor meeting or Demo Day, identify which slides to fix and which customer assumption to test.",
+    price: "TRY 4,900", priceSuffix: "+ VAT / deck",
+    timing: "Up to 15 slides · Annotated PDF within 2 business days of written acceptance",
+    apply: "Apply for a review", sample: "View a sample report",
+    fake: "SlotFill · Excerpt from a fictional report",
+    slide: "Slide 7 · Customer evidence", insight: "Six demo requests. How many tried it or paid?",
+    test: "Seven-day customer test", testBody: "Offer the same paid pilot to five eligible salons. Track actual payments and setup time separately.",
+    deliverables: "What’s included?",
+    cards: [
+      ["3 priority fixes", "See which slides to tackle first and why each change matters."],
+      ["3 investor questions", "Prepare for the evidence investors or a jury may ask for."],
+      ["1 customer test", "Run a seven-day test with a defined first buyer, offer and success threshold."],
+    ],
+    session: "One 30-minute implementation consultation",
+    sessionBody: "After you receive the report, we’ll use one 30-minute session to work through how to apply the recommendations and start your first customer test. The session is included in the package.",
+    reviewer: "Educator, founder mentor and GTM strategist",
+    formTitle: "Founder and pitch details",
+    preview: "Preview · Fictional test data",
+    formNote: "Use the sample brief and PDF to test server validation. The preview does not store applications or files.",
+    name: "Full name", startup: "Startup", email: "Sample email", stage: "Stage", other: "Other",
+    select: "Choose", audience: "Pitch audience", demoDay: "Demo Day jury", investor: "Investor", date: "Pitch date",
+    demo: "Demo link", hypothesis: "First customer hypothesis", deck: "Sample PDF",
+    fill: "Load the sample brief and PDF", send: "Validate sample application", pending: "Validating…",
+    fileMissing: "Add the sample PDF.", rejected: "Try again with the supplied brief and PDF.",
+    accepted: "The server validated the sample application.",
+    acceptedDetail: "This preview does not create a stored application or a payment.",
+    order: "Package summary", payment: "Pay with PayTR",
+    paymentNote: "Payment opens after PayTR gives written approval for this service and the application is accepted.",
+    metrics: "GA4 preview check", optional: "Send events to the separate test stream",
+    localMetrics: "This preview displays test events locally. The production GA4 stream is disabled.",
+    connectedMetrics: "The test stream is active. New events are sent to GA4 DebugView.",
+    qaNote: "Use the sample brief and PDF. The test submission is saved in a separate QA folder.",
+    liveNote: "Share your brief and a readable PDF. We’ll review the application and get back to you by email.",
+    liveEmail: "Email", liveDeck: "Pitch deck PDF · up to 15 slides, 3.5 MB", liveSend: "Submit application",
+    liveMissing: "Add your PDF.", liveRejected: "Check your details and PDF, then try again. The application has not been saved yet.",
+    liveAccepted: "Your application was saved.", liveAcceptedDetail: "We’ll contact you by email after the eligibility review.",
+    qaSaved: "The fictional brief and PDF were saved in the separate QA folder.", receipt: "Application reference",
+    privacy: "I have read the data protection and privacy information for my application.", privacyLink: "Data Protection and Privacy",
+    deckLimit: "I confirm that the PDF is readable and contains no more than 15 slides.",
+    intakeClosed: "Applications are not open yet.", intakeStatus: "Application status",
+    analytics: "Optional usage measurement", analyticsEnable: "Allow measurement of interactions on this page", analyticsActive: "Usage measurement is enabled on this page.",
+  },
+} as const;
+
+type TagWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+type Feedback = "accepted" | "error" | "missing" | null;
+
+export default function PitchDeckReview({ language, preview, storageReady, measurementId }: {
+  language: Language; preview: boolean; storageReady: boolean; measurementId?: string;
+}) {
+  const t = copy[language];
+  const canApply = preview || storageReady;
+  const [events, setEvents] = useState<PitchDeckEvent[]>([]);
+  const [testStream, setTestStream] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [pending, setPending] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  const [receipt, setReceipt] = useState("");
+  const submissionId = useRef("");
+  const once = useRef(new Set<PitchDeckEvent>());
+  const sentOnce = useRef(new Set<PitchDeckEvent>());
+  const enabled = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  const sending = useRef(false);
+
+  function track(event: PitchDeckEvent, single = false) {
+    if (single && once.current.has(event)) return;
+    if (single) once.current.add(event);
+    const params = pitchDeckEventParams(event, language, preview);
+    const target = window as TagWindow;
+    if (!preview) {
+      if (enabled.current) target.gtag?.("event", event, { ...params, send_to: PRODUCTION_ID });
+      return;
+    }
+    target.dataLayer ??= [];
+    target.dataLayer.push({ event: "pitch_deck_preview", preview_event: event, ...params });
+    setEvents(previous => [...previous, event]);
+    if (enabled.current && measurementId) {
+      if (single) sentOnce.current.add(event);
+      target.gtag?.("event", event, { ...params, send_to: measurementId });
+    }
+  }
+
+  useEffect(() => {
+    if (!preview || once.current.has("view_item")) return;
+    once.current.add("view_item");
+    const target = window as TagWindow;
+    target.dataLayer ??= [];
+    target.dataLayer.push({ event: "pitch_deck_preview", preview_event: "view_item", ...pitchDeckEventParams("view_item", language) });
+    // The initial view is separate from interaction events, including under React Strict Mode.
+  }, [language, preview]);
+
+  function connectTestStream() {
+    if (!measurementId || enabled.current) return;
+    const target = window as TagWindow;
+    target.dataLayer ??= [];
+    target.gtag ??= function () {
+      // eslint-disable-next-line prefer-rest-params
+      target.dataLayer?.push(arguments);
+    };
+    target.gtag("js", new Date());
+    target.gtag("config", measurementId, { send_page_view: false });
+    const loader = document.createElement("script");
+    loader.async = true;
+    loader.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    document.head.append(loader);
+    enabled.current = true;
+    setTestStream(true);
+    if (!sentOnce.current.has("view_item")) {
+      sentOnce.current.add("view_item");
+      target.gtag("event", "view_item", { ...pitchDeckEventParams("view_item", language), send_to: measurementId });
+    }
+  }
+
+  function enableLiveMeasurement() {
+    if (preview || enabled.current) return;
+    enabled.current = true;
+    setTestStream(true);
+    track("view_item", true);
+  }
+
+  async function loadSample() {
+    if (!form.current || loadingSample || sending.current) return;
+    setLoadingSample(true);
+    setFeedback(null);
+    try {
+      const response = await fetch(PITCH_DECK_SAMPLE_URL);
+      if (!response.ok) throw new Error("Sample unavailable");
+      const sampleFile = new File([await response.blob()], PITCH_DECK_SAMPLE_NAME, { type: "application/pdf" });
+      if (!form.current) return;
+      const values = {
+        name: language === "tr" ? "Örnek Kurucu" : "Sample Founder",
+        startup: "SlotFill", email: "founder@example.com", stage: "pre-seed",
+        audience: "demo-day", pitchDate: "2027-01-22", demo: "https://example.com/demo",
+        hypothesis: language === "tr" ? "Salon sahipleri ücretli pilot için ödeme yapar." : "Salon owners will pay for a pilot.",
+      };
+      for (const [key, value] of Object.entries(values)) {
+        const field = form.current.elements.namedItem(key);
+        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) field.value = value;
+      }
+      setFile(sampleFile);
+      track("application_start", true);
+    } catch {
+      setFeedback("error");
+    } finally {
+      setLoadingSample(false);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending.current || feedback === "accepted") return;
+    setFeedback(null);
+    if (!file || file.size > MAX_PITCH_DECK_BYTES) {
+      setFeedback("missing");
+      return;
+    }
+    sending.current = true;
+    setPending(true);
+    try {
+      const data = new FormData(event.currentTarget);
+      data.set("deck", file);
+      data.set("language", language);
+      if (!submissionId.current) submissionId.current = crypto.randomUUID();
+      data.set("submissionId", submissionId.current);
+      const response = await fetch("/api/pitch-deck-review", { method: "POST", body: data });
+      await requireAcceptedSubmission(response.clone());
+      const result = await response.json();
+      const stored = result.stored === true && result.id === submissionId.current;
+      if (storageReady && !stored) throw new Error("INTAKE_RECORD_MISSING");
+      if (stored) setReceipt(result.id);
+      setFeedback("accepted");
+      track("generate_lead", true);
+    } catch {
+      setFeedback("error");
+      track("application_error");
+    } finally {
+      sending.current = false;
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="bg-white text-slate-900">
+      <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 sm:px-8 md:pt-20">
+        <nav aria-label={t.capabilities} className="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+          <Link href={language === "tr" ? "/capabilities" : "/en/capabilities"} className="hover:underline">{t.capabilities}</Link>
+          <span aria-hidden="true">/</span><strong className="text-[#0a246b]">{t.consulting}</strong>
+        </nav>
+        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+          <div>
+            <h1 className="text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl lg:text-7xl">
+              Pitch Deck <span className="block text-[#0a246b]">&amp; GTM Review</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">{t.headline}</p>
+            <p className="mt-5 text-2xl font-bold">{t.price} <span className="text-sm">{t.priceSuffix}</span></p>
+            <p className="mt-1 text-sm text-slate-600">{t.timing}</p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <a href="#application" className={primary} onClick={() => track("pitch_review_cta_click")}>{canApply ? t.apply : t.intakeStatus}</a>
+              <a href={PITCH_DECK_SAMPLE_URL} target="_blank" rel="noreferrer" className={secondary} onClick={() => track("sample_report_view")}>{t.sample}</a>
+            </div>
+          </div>
+          <figure className="rounded-3xl border border-blue-100 bg-[#eaf1fc] p-4 sm:p-6">
+            <div className={panel}>
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-4">
+                <div><p className="text-xs font-bold uppercase tracking-wider text-[#0a246b]">Pitch Deck &amp; GTM Review</p><p className="mt-2 text-2xl font-bold">SlotFill</p></div>
+                <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-[#0a246b]">{language === "tr" ? "52,5" : "52.5"} / 100</p>
+              </div>
+              <div className="mt-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-3"><p className="text-xs font-bold uppercase text-[#0a246b]">{t.slide}</p><p className="mt-1 text-sm font-semibold">{t.insight}</p></div>
+              <div className="mt-3 rounded-lg bg-slate-50 p-3"><p className="text-xs font-bold uppercase text-[#0a246b]">{t.test}</p><p className="mt-1 text-sm text-slate-700">{t.testBody}</p></div>
+            </div>
+            <figcaption className="mt-3 text-center text-xs text-slate-600">{t.fake}</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="border-y border-slate-200 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+          <h2 className="mb-5 text-2xl font-bold tracking-tight sm:text-3xl">{t.deliverables}</h2>
+          <div className="grid gap-3 md:grid-cols-3">
+            {t.cards.map(([title, body]) => <div className={panel} key={title}><h3 className="font-bold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{body}</p></div>)}
+          </div>
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-5 rounded-2xl border border-blue-100 bg-white p-5 sm:p-7">
+            <div className="max-w-2xl"><h3 className="text-lg font-bold text-[#0a246b]">{t.session}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{t.sessionBody}</p></div>
+            <div><p className="font-bold">Deniz Tekbaş</p><p className="mt-1 text-sm text-slate-600">{t.reviewer}</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="application" className="mx-auto max-w-6xl scroll-mt-44 px-5 py-10 sm:px-8">
+        <h2 className="text-3xl font-bold tracking-tight">{canApply ? t.apply : t.intakeStatus}</h2>
+        {preview && <p className="mt-2 text-sm font-semibold text-[#0a246b]">{t.preview}</p>}
+        <div className="mt-5 grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
+          {canApply ? <form ref={form} onChange={() => track("application_start", true)} onSubmit={submit} className={panel}>
+            <h3 className="text-lg font-bold">{t.formTitle}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{preview ? (storageReady ? t.qaNote : t.formNote) : t.liveNote}</p>
+            <fieldset disabled={pending || loadingSample || feedback === "accepted"} className="mt-4 min-w-0">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm font-semibold">{t.name}<input className={inputStyle} name="name" maxLength={100} required /></label>
+                <label className="text-sm font-semibold">{t.startup}<input className={inputStyle} name="startup" maxLength={100} required /></label>
+                <label className="text-sm font-semibold">{preview ? t.email : t.liveEmail}<input className={inputStyle} name="email" type="email" placeholder="founder@example.com" maxLength={180} required /></label>
+                <label className="text-sm font-semibold">{t.stage}<select className={inputStyle} name="stage" required defaultValue=""><option value="">{t.select}</option><option value="pre-seed">Pre-seed</option><option value="seed">Seed</option><option value="other">{t.other}</option></select></label>
+                <label className="text-sm font-semibold">{t.audience}<select className={inputStyle} name="audience" required defaultValue=""><option value="">{t.select}</option><option value="demo-day">{t.demoDay}</option><option value="investor">{t.investor}</option></select></label>
+                <label className="text-sm font-semibold">{t.date}<input className={inputStyle} name="pitchDate" type="date" required /></label>
+                <label className="text-sm font-semibold sm:col-span-2">{t.demo}<input className={inputStyle} name="demo" type="url" placeholder="https://example.com/demo" maxLength={250} required /></label>
+                <label className="text-sm font-semibold sm:col-span-2">{t.hypothesis}<textarea className={inputStyle} name="hypothesis" maxLength={500} rows={2} required /></label>
+              </div>
+              <label className="mt-4 block rounded-xl border border-dashed border-blue-300 bg-blue-50/50 p-3 text-sm font-semibold">
+                {preview ? t.deck : t.liveDeck}
+                <input className="mt-2 block w-full text-sm text-slate-700 file:me-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-blue-100 file:px-3 file:py-1.5 file:font-semibold file:text-[#0a246b]" type="file" accept="application/pdf,.pdf" onChange={event => setFile(event.target.files?.[0] ?? null)} />
+                {file && <span className="mt-2 block break-all text-xs font-normal">{file.name}</span>}
+              </label>
+              {!preview && <div className="mt-4 space-y-2 text-sm text-slate-700">
+                <label className="flex items-start gap-2"><input className="mt-1" name="deckLimit" type="checkbox" required />{t.deckLimit}</label>
+                <label className="flex items-start gap-2"><input className="mt-1" name="privacyAcknowledged" type="checkbox" required />{t.privacy}</label>
+                <Link href={language === "tr" ? "/policies/data-protection-privacy" : "/en/policies/data-protection-privacy"} target="_blank" rel="noreferrer" className="block pl-5 text-[#0a246b] underline">{t.privacyLink}</Link>
+              </div>}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="submit" className={primary}>{pending ? t.pending : preview ? t.send : t.liveSend}</button>
+                {preview && <button type="button" onClick={loadSample} className={secondary}>{t.fill}</button>}
+              </div>
+            </fieldset>
+            {feedback && <div role={feedback === "accepted" ? "status" : "alert"} className={`mt-4 rounded-xl p-3 text-sm ${feedback === "accepted" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>
+              {feedback === "accepted" ? <>
+                <strong>{preview ? t.accepted : t.liveAccepted}</strong>
+                <p className="mt-1">{preview ? (receipt ? t.qaSaved : t.acceptedDetail) : t.liveAcceptedDetail}</p>
+                {receipt && <p className="mt-1 break-all">{t.receipt} <code>{receipt}</code></p>}
+              </> : feedback === "missing" ? (preview ? t.fileMissing : t.liveMissing) : (preview ? t.rejected : t.liveRejected)}
+            </div>}
+          </form> : <p className={panel}>{t.intakeClosed}</p>}
+          <aside className={panel}>
+            <h3 className="text-lg font-bold">{t.order}</h3>
+            <p className="mt-3 text-xl font-bold text-[#0a246b]">{t.price} <span className="text-sm">{t.priceSuffix}</span></p>
+            <p className="mt-2 text-sm text-slate-600">{t.timing}</p>
+            <p className="mt-2 text-sm font-semibold">{t.session}</p>
+            <button type="button" disabled className="mt-5 min-h-11 w-full cursor-not-allowed rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-500">{t.payment}</button>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600">{t.paymentNote}</p>
+          </aside>
+        </div>
+        {preview ? <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-[#0a246b]">{t.metrics}</summary>
+          <p className="mt-2 text-slate-600">{testStream ? t.connectedMetrics : t.localMetrics}</p>
+          {measurementId && !testStream && <button type="button" onClick={connectTestStream} className={`${secondary} mt-3`}>{t.optional}</button>}
+          <ul className="mt-2 flex flex-wrap gap-2 font-mono text-xs" aria-live="polite">
+            {["view_item", ...events].map((event, index) => <li key={`${event}-${index}`} className="rounded bg-white px-2 py-1">{event}</li>)}
+          </ul>
+        </details> : <details className="mt-5 text-sm">
+          <summary className="cursor-pointer text-slate-600">{t.analytics}</summary>
+          {testStream ? <p className="mt-2 text-slate-600">{t.analyticsActive}</p>
+            : <button type="button" onClick={enableLiveMeasurement} className={`${secondary} mt-2`}>{t.analyticsEnable}</button>}
+        </details>}
+      </section>
+    </div>
+  );
+}
