@@ -13,6 +13,7 @@ export interface CapabilityCardItem {
 }
 
 export interface CapabilitiesProps {
+    showPitchReview?: boolean;
     lang?: "tr" | "en";
     isHome?: boolean;
 }
@@ -197,7 +198,7 @@ export const CAPABILITIES_LIST_EN: CapabilityCardItem[] = [
     }
 ];
 
-const Capabilities = ({ lang, isHome = false }: CapabilitiesProps) => {
+const Capabilities = ({ lang, isHome = false, showPitchReview = false }: CapabilitiesProps) => {
     const pathname = usePathname() || "";
     const activeLang = lang || (pathname.startsWith("/en") ? "en" : "tr");
     const isEn = activeLang === "en";
@@ -282,6 +283,14 @@ const Capabilities = ({ lang, isHome = false }: CapabilitiesProps) => {
                                             </span>
                                         ))}
                                     </div>
+                                    {showPitchReview && !isHome && index === 0 && (
+                                        <Link
+                                            href={isEn ? "/en/pitch-deck-review" : "/pitch-deck-review"}
+                                            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-blue-100 bg-[#f0f5ff] px-4 py-2 text-sm font-semibold text-[#0a246b] hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+                                        >
+                                            Pitch Deck &amp; GTM Review
+                                        </Link>
+                                    )}
                                 </div>
                             </div>
                         ))}
