@@ -39,5 +39,5 @@ export function samplePitchDeckPdf(): Uint8Array<ArrayBuffer> {
 export const MAX_PITCH_DECK_BYTES = 3_500_000;
 
 export function isPitchDeckProduction() {
-  return process.env.VERCEL_ENV === "production";
+  return process.env.VERCEL_ENV === "production" && process.env.PITCH_DECK_PUBLIC_PAGE === "true";
 }

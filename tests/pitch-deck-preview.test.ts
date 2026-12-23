@@ -47,6 +47,7 @@ describe("Pitch Deck preview requests", () => {
 
   it("fails closed for production submissions without a storage destination", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("PITCH_DECK_PUBLIC_PAGE", "true");
     vi.stubEnv("PITCH_DECK_INTAKE_URL", undefined);
     vi.stubEnv("PITCH_DECK_INTAKE_KEY", undefined);
     expect((await POST(await request())).status).toBe(503);
@@ -62,6 +63,7 @@ describe("Pitch Deck preview requests", () => {
     });
     vi.stubGlobal("fetch", save);
     vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("PITCH_DECK_PUBLIC_PAGE", "true");
     expect(await (await POST(await request())).json()).toEqual({
       success: true, preview: false, id: submissionId, stored: true,
     });
