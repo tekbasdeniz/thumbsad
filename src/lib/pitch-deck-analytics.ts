@@ -1,6 +1,6 @@
 import { PITCH_DECK_PRICE, PITCH_DECK_SKU } from "./pitch-deck-preview";
 
-const PRODUCTION_ID = "G-MM1PQ30MY0";
+export const PRODUCTION_ID = "G-MM1PQ30MY0";
 
 export type PitchDeckEvent =
   | "view_item"
@@ -16,8 +16,8 @@ export function previewMeasurementId(value: string | undefined): string | undefi
     : undefined;
 }
 
-export function pitchDeckEventParams(event: PitchDeckEvent, language: "tr" | "en") {
-  const base = { form_id: "pitch_deck_gtm_review", language, debug_mode: true };
+export function pitchDeckEventParams(event: PitchDeckEvent, language: "tr" | "en", debug = true) {
+  const base = { form_id: "pitch_deck_gtm_review", language, ...(debug ? { debug_mode: true } : {}) };
   if (event === "view_item") {
     return {
       ...base,

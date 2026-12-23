@@ -286,7 +286,7 @@ const Capabilities = ({ lang, isHome = false, showPitchReview = false }: Capabil
                                     {showPitchReview && !isHome && index === 0 && (
                                         <Link
                                             href={isEn ? "/en/pitch-deck-review" : "/pitch-deck-review"}
-                                            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-blue-100 bg-[#f0f5ff] px-4 py-2 text-sm font-semibold text-[#0a246b] hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+                                            className="mt-3 inline-flex min-h-11 items-center text-sm text-[#0a246b] underline underline-offset-4 decoration-blue-200 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2"
                                         >
                                             Pitch Deck &amp; GTM Review
                                         </Link>

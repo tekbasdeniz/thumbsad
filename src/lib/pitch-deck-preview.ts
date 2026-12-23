@@ -35,3 +35,9 @@ export function samplePitchDeckPdf(): Uint8Array<ArrayBuffer> {
   pdf += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new TextEncoder().encode(pdf);
 }
+
+export const MAX_PITCH_DECK_BYTES = 3_500_000;
+
+export function isPitchDeckProduction() {
+  return process.env.VERCEL_ENV === "production";
+}

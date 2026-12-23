@@ -6,12 +6,14 @@ import { pitchDeckEventParams, previewMeasurementId } from "@/lib/pitch-deck-ana
 import { samplePitchDeckPdf } from "@/lib/pitch-deck-preview";
 
 const origin = "https://preview.example.com";
+const submissionId = "29d04dd4-dd11-4e33-8db2-7f1c8262c91e";
 
 function application(email = "founder@example.com", sample = samplePitchDeckPdf()) {
   const data = new FormData();
   const fields = {
     name: "Example Founder", startup: "SlotFill", email, stage: "pre-seed",
     audience: "demo-day", pitchDate: "2027-01-22", demo: "https://example.com/demo",
+    submissionId, language: "tr", privacyAcknowledged: "on", deckLimit: "on",
     hypothesis: "A fictional test hypothesis",
   };
   for (const [key, value] of Object.entries(fields)) data.set(key, value);
@@ -29,7 +31,10 @@ async function request(body = application(), from = origin) {
   return new Request(resource, { method: "POST", headers, body: bytes });
 }
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 describe("Pitch Deck preview requests", () => {
   it("serves and accepts the fictional PDF without returning submitted data", async () => {
@@ -40,10 +45,32 @@ describe("Pitch Deck preview requests", () => {
     expect(await result.json()).toEqual({ success: true, preview: true });
   });
 
-  it("keeps the route and sample disabled in production", async () => {
+  it("fails closed for production submissions without a storage destination", async () => {
     vi.stubEnv("VERCEL_ENV", "production");
-    expect((await POST(await request())).status).toBe(404);
-    expect(GET().status).toBe(404);
+    vi.stubEnv("PITCH_DECK_INTAKE_URL", undefined);
+    vi.stubEnv("PITCH_DECK_INTAKE_KEY", undefined);
+    expect((await POST(await request())).status).toBe(503);
+    expect(GET().status).toBe(200);
+  });
+
+  it("requires an exact storage acknowledgement and keeps the QA destination separate", async () => {
+    vi.stubEnv("PITCH_DECK_INTAKE_URL", "https://script.google.com/macros/s/Fictional_Test_Only/exec");
+    vi.stubEnv("PITCH_DECK_INTAKE_KEY", "f".repeat(64));
+    const save = vi.fn(async (_url: URL, init: RequestInit) => {
+      void init;
+      return Response.json({ success: true, id: submissionId });
+    });
+    vi.stubGlobal("fetch", save);
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(await (await POST(await request())).json()).toEqual({
+      success: true, preview: false, id: submissionId, stored: true,
+    });
+    expect(JSON.parse(String(save.mock.calls[0][1].body)).mode).toBe("live");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect((await POST(await request())).status).toBe(200);
+    expect(JSON.parse(String(save.mock.calls[1][1].body)).mode).toBe("qa");
+    save.mockResolvedValueOnce(Response.json({ success: true, id: "unrelated" }));
+    expect((await POST(await request())).status).toBe(502);
   });
 
   it("rejects non-example addresses, a modified PDF and cross-origin submission", async () => {
@@ -81,5 +108,6 @@ describe("Pitch Deck preview Google Analytics", () => {
     expect(previewMeasurementId(undefined)).toBeUndefined();
     expect(previewMeasurementId("G-example<script>")).toBeUndefined();
     expect(previewMeasurementId("G-TEST1234")).toBe("G-TEST1234");
+    expect(pitchDeckEventParams("generate_lead", "tr", false)).not.toHaveProperty("debug_mode");
   });
 });
