@@ -20,6 +20,23 @@ describe("Pitch Deck Review public presentation", () => {
     expect(view.container.querySelector('input[name="deckLimit"]')).toBeTruthy();
     expect(view.container.querySelector('input[name="privacyAcknowledged"]')).toBeTruthy();
   });
+  it.each([
+    ["tr", "Hedef müşteriniz kim ve hangi sorunu çözüyorsunuz?", "Çalışan demo veya prototip bağlantısı", "Güncel pitch deck (PDF)"],
+    ["en", "Who is your target customer and what problem are you solving?", "Working demo or prototype URL", "Current pitch deck (PDF)"],
+  ] as const)("clarifies the application questions without changing intake field names (%s)", (language, question, demoLabel, deckLabel) => {
+    const view = render(<PitchDeckReview language={language} preview={false} storageReady paymentEnabled />);
+    const hypothesis = view.getByRole("textbox", { name: question }) as HTMLTextAreaElement;
+    expect(hypothesis.name).toBe("hypothesis");
+    expect(hypothesis.maxLength).toBe(500);
+    expect(hypothesis.required).toBe(true);
+    expect(hypothesis.getAttribute("aria-describedby")).toBe("pitch-hypothesis-hint");
+    expect((view.getByRole("textbox", { name: demoLabel }) as HTMLInputElement).name).toBe("demo");
+    const deck = view.getByLabelText(deckLabel) as HTMLInputElement;
+    expect(deck.accept).toBe("application/pdf,.pdf");
+    expect(view.container.querySelector('input[name="pitchDate"]')).toBeTruthy();
+    expect(view.container.querySelector('select[name="stage"] option[value="pre-seed"]')).toBeTruthy();
+    expect(view.container.querySelector('select[name="audience"] option[value="investor"]')).toBeTruthy();
+  });
   it("keeps the sample data helper in the preview for internal QA", () => {
     const view = render(<PitchDeckReview language="en" preview storageReady={false} paymentEnabled={false} />);
     expect(view.getByRole("button", { name: "Load the sample brief and PDF" })).toBeTruthy();

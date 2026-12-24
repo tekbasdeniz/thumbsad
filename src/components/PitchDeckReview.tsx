@@ -40,12 +40,15 @@ const copy = {
     sessionBody: "Yazılı değerlendirme teslim edildikten sonra, pakete dahil olan tek bir 30 dakikalık görüşmede öncelikli önerileri ve müşteri doğrulama planınızı birlikte ele alırız.",
     reviewer: "ThumbsAd® Kurucusu | Growth Facilitator ve GTM stratejisti",
     scopeNote: "Hizmet mevcut sunumun stratejik değerlendirmesini kapsar; sıfırdan sunum yazımı veya tasarımı, yatırımcı tanıştırması ve sunum revizyonu dahil değildir. Yatırım veya satış sonucu garanti edilmez.",
-    formTitle: "Başvuru ve sunum bilgileri",
+    formTitle: "Girişiminiz ve sunumunuz hakkında",
     preview: "Önizleme · Kurgusal verilerle test",
     formNote: "Örnek brief’i ve PDF’yi kullanarak sunucu doğrulamasını dene. Önizlemede başvuru veya dosya saklanmaz.",
-    name: "Ad soyad", startup: "Girişim adı", email: "Örnek e-posta", stage: "Aşama", other: "Diğer",
-    select: "Seç", audience: "Sunum kitlesi", demoDay: "Demo Day jürisi", investor: "Yatırımcı", date: "Sunum tarihi",
-    demo: "Demo bağlantısı", hypothesis: "İlk müşteri hipotezi", deck: "Örnek PDF",
+    name: "Kurucunun adı ve soyadı", startup: "Girişim veya ürün adı", email: "Örnek e-posta", stage: "Girişiminizin aşaması", other: "Diğer aşama",
+    select: "Lütfen seçin", audience: "Sunumu kime yapacaksınız?", demoDay: "Demo Day / yarışma jürisi", investor: "Yatırımcı görüşmesi", date: "Planlanan sunum tarihi",
+    demo: "Çalışan demo veya prototip bağlantısı", demoHint: "İncelenebilir bir HTTPS bağlantısı paylaşın. Erişim parolası veya gizli bilgileri eklemeyin.",
+    hypothesis: "Hedef müşteriniz kim ve hangi sorunu çözüyorsunuz?", hypothesisHint: "İlk hedef müşteri segmentinizi, müşterinin karşılaştığı somut sorunu ve varsa mevcut talep veya ödeme kanıtınızı kısaca açıklayın (en fazla 500 karakter).",
+    hypothesisPlaceholder: "Hedef müşteri: …\nÇözdüğümüz sorun: …\nMevcut müşteri / ödeme kanıtı (varsa): …",
+    deck: "Örnek PDF", deckHint: "Güncel sunumunuzu paylaşın. En fazla 15 slayt, 3,5 MB ve okunabilir PDF formatı.",
     fill: "Örnek brief ve PDF’yi ekle", send: "Örnek başvuruyu doğrula", pending: "Doğrulanıyor…",
     fileMissing: "Örnek PDF’yi ekle.", rejected: "Örnek brief’i ve verilen PDF’yi kullanıp tekrar dene.",
     accepted: "Örnek başvuru sunucuda doğrulandı.",
@@ -61,8 +64,8 @@ const copy = {
     localMetrics: "Olaylar bu önizlemede test amaçlı görüntüleniyor. Üretim GA4 akışı kapalı.",
     connectedMetrics: "Test akışı aktif. Yeni olaylar GA4 DebugView’a gönderilir.",
     qaNote: "Örnek brief ve PDF ile doğrulama yap. Test kaydı ayrı QA klasörüne yazılır.",
-    liveNote: "Girişiminize ilişkin bilgileri ve okunabilir pitch deck PDF’nizi paylaşın. Uygunluk değerlendirmesinin ardından kapsam ve sonraki adımlar e-posta ile iletilir.",
-    liveEmail: "E-posta", liveDeck: "Pitch deck PDF · en fazla 15 slayt, 3,5 MB", liveSend: "Başvuruyu gönderin",
+    liveNote: "Başvurunuzu değerlendirebilmemiz için aşağıdaki bilgileri doldurun. Uygunluk ve teslim kapasitesi kontrol edilir; onay sonrasında ödeme adımı açılır. Başvuru sırasında ödeme alınmaz.",
+    liveEmail: "İletişim e-posta adresi", liveDeck: "Güncel pitch deck (PDF)", liveSend: "Başvuruyu gönderin",
     liveMissing: "PDF dosyanızı ekleyin.", liveRejected: "Bilgilerinizi ve PDF’nizi kontrol ederek tekrar deneyin. Başvurunuz henüz kaydedilmedi.",
     liveAccepted: "Başvurunuz kaydedildi.", liveAcceptedDetail: "Uygunluk değerlendirmesinin ardından e-posta adresinize dönüş yapılır.",
     qaSaved: "Kurgusal brief ve PDF ayrı QA klasörüne kaydedildi.", receipt: "Başvuru referansı",
@@ -97,12 +100,15 @@ const copy = {
     sessionBody: "After delivery of the written assessment, we will walk through the priorities and your customer validation plan in one 30-minute session included in the package.",
     reviewer: "Founder of ThumbsAd® | Growth Facilitator & GTM strategist",
     scopeNote: "This is a strategic assessment of an existing deck. Deck creation or redesign, investor introductions and deck revisions are not included. Funding and sales outcomes are not guaranteed.",
-    formTitle: "Application and pitch details",
+    formTitle: "Tell us about your startup and pitch",
     preview: "Preview · Fictional test data",
     formNote: "Use the sample brief and PDF to test server validation. The preview does not store applications or files.",
-    name: "Full name", startup: "Startup", email: "Sample email", stage: "Stage", other: "Other",
-    select: "Choose", audience: "Pitch audience", demoDay: "Demo Day jury", investor: "Investor", date: "Pitch date",
-    demo: "Demo link", hypothesis: "First customer hypothesis", deck: "Sample PDF",
+    name: "Founder’s full name", startup: "Startup or product name", email: "Sample email", stage: "Current startup stage", other: "Other stage",
+    select: "Please select", audience: "Who will you pitch to?", demoDay: "Demo Day / competition jury", investor: "Investor meeting", date: "Planned pitch date",
+    demo: "Working demo or prototype URL", demoHint: "Share an accessible HTTPS link. Please do not include passwords or confidential credentials.",
+    hypothesis: "Who is your target customer and what problem are you solving?", hypothesisHint: "Briefly describe your first customer segment, the specific problem they face and any evidence of demand or payment (up to 500 characters).",
+    hypothesisPlaceholder: "Target customer: …\nProblem we solve: …\nEvidence of demand or payment (if available): …",
+    deck: "Sample PDF", deckHint: "Upload your current deck as a readable PDF: up to 15 slides and 3.5 MB.",
     fill: "Load the sample brief and PDF", send: "Validate sample application", pending: "Validating…",
     fileMissing: "Add the sample PDF.", rejected: "Try again with the supplied brief and PDF.",
     accepted: "The server validated the sample application.",
@@ -118,8 +124,8 @@ const copy = {
     localMetrics: "This preview displays test events locally. The production GA4 stream is disabled.",
     connectedMetrics: "The test stream is active. New events are sent to GA4 DebugView.",
     qaNote: "Use the sample brief and PDF. The test submission is saved in a separate QA folder.",
-    liveNote: "Submit your startup details and a readable pitch deck PDF. We will confirm eligibility, scope and next steps by email.",
-    liveEmail: "Email", liveDeck: "Pitch deck PDF · up to 15 slides, 3.5 MB", liveSend: "Submit application",
+    liveNote: "Complete the details below so we can assess your application. We review eligibility and delivery capacity before opening payment. No payment is collected at application.",
+    liveEmail: "Contact email address", liveDeck: "Current pitch deck (PDF)", liveSend: "Submit application",
     liveMissing: "Add your PDF.", liveRejected: "Check your details and PDF, then try again. The application has not been saved yet.",
     liveAccepted: "Your application was saved.", liveAcceptedDetail: "We’ll contact you by email after the eligibility review.",
     qaSaved: "The fictional brief and PDF were saved in the separate QA folder.", receipt: "Application reference",
@@ -363,18 +369,19 @@ export default function PitchDeckReview({ language, preview, storageReady, payme
             <p className="mt-1 text-sm leading-relaxed text-slate-600">{preview ? (storageReady ? t.qaNote : t.formNote) : t.liveNote}</p>
             <fieldset disabled={pending || loadingSample || feedback === "accepted"} className="mt-4 min-w-0">
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-semibold">{t.name}<input className={inputStyle} name="name" maxLength={100} required /></label>
-                <label className="text-sm font-semibold">{t.startup}<input className={inputStyle} name="startup" maxLength={100} required /></label>
-                <label className="text-sm font-semibold">{preview ? t.email : t.liveEmail}<input className={inputStyle} name="email" type="email" placeholder="founder@example.com" maxLength={180} required /></label>
+                <label className="text-sm font-semibold">{t.name}<input className={inputStyle} name="name" autoComplete="name" maxLength={100} required /></label>
+                <label className="text-sm font-semibold">{t.startup}<input className={inputStyle} name="startup" autoComplete="organization" maxLength={100} required /></label>
+                <label className="text-sm font-semibold">{preview ? t.email : t.liveEmail}<input className={inputStyle} name="email" type="email" autoComplete="email" placeholder="founder@example.com" maxLength={180} required /></label>
                 <label className="text-sm font-semibold">{t.stage}<select className={inputStyle} name="stage" required defaultValue=""><option value="">{t.select}</option><option value="pre-seed">Pre-seed</option><option value="seed">Seed</option><option value="other">{t.other}</option></select></label>
                 <label className="text-sm font-semibold">{t.audience}<select className={inputStyle} name="audience" required defaultValue=""><option value="">{t.select}</option><option value="demo-day">{t.demoDay}</option><option value="investor">{t.investor}</option></select></label>
                 <label className="text-sm font-semibold">{t.date}<input className={inputStyle} name="pitchDate" type="date" required /></label>
-                <label className="text-sm font-semibold sm:col-span-2">{t.demo}<input className={inputStyle} name="demo" type="url" placeholder="https://example.com/demo" maxLength={250} required /></label>
-                <label className="text-sm font-semibold sm:col-span-2">{t.hypothesis}<textarea className={inputStyle} name="hypothesis" maxLength={500} rows={2} required /></label>
+                <label className="text-sm font-semibold sm:col-span-2"><span id="pitch-demo-label">{t.demo}</span><input className={inputStyle} name="demo" type="url" placeholder="https://example.com/demo" aria-labelledby="pitch-demo-label" aria-describedby="pitch-demo-hint" maxLength={250} required /><span id="pitch-demo-hint" className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">{t.demoHint}</span></label>
+                <label className="text-sm font-semibold sm:col-span-2"><span id="pitch-hypothesis-label">{t.hypothesis}</span><textarea className={inputStyle} name="hypothesis" aria-labelledby="pitch-hypothesis-label" aria-describedby="pitch-hypothesis-hint" placeholder={t.hypothesisPlaceholder} maxLength={500} rows={4} required /><span id="pitch-hypothesis-hint" className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">{t.hypothesisHint}</span></label>
               </div>
               <label className="mt-4 block rounded-xl border border-dashed border-blue-300 bg-blue-50/50 p-3 text-sm font-semibold">
-                {preview ? t.deck : t.liveDeck}
-                <input className="mt-2 block w-full text-sm text-slate-700 file:me-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-blue-100 file:px-3 file:py-1.5 file:font-semibold file:text-[#0a246b]" type="file" accept="application/pdf,.pdf" onChange={event => setFile(event.target.files?.[0] ?? null)} />
+                <span id="pitch-deck-label">{preview ? t.deck : t.liveDeck}</span>
+                <span id="pitch-deck-hint" className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">{t.deckHint}</span>
+                <input className="mt-2 block w-full text-sm text-slate-700 file:me-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-blue-100 file:px-3 file:py-1.5 file:font-semibold file:text-[#0a246b]" type="file" accept="application/pdf,.pdf" aria-labelledby="pitch-deck-label" aria-describedby="pitch-deck-hint" onChange={event => setFile(event.target.files?.[0] ?? null)} />
                 {file && <span className="mt-2 block break-all text-xs font-normal">{file.name}</span>}
               </label>
               {!preview && <div className="mt-4 space-y-2 text-sm text-slate-700">
