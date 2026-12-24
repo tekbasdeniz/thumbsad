@@ -17,23 +17,30 @@ const copy = {
   tr: {
     capabilities: "Uzmanlıklarımız",
     consulting: "AI Growth Danışmanlığı",
-    headline: "Yatırımcı görüşmesi veya Demo Day öncesinde hangi slaytları düzelteceğini ve hangi müşteri varsayımını test edeceğini netleştir.",
-    price: "4.900 TL", priceSuffix: "+ KDV / deck",
-    timing: "15 slayta kadar · Yazılı kabulden sonra 2 iş gününde notlu PDF",
-    apply: "İncelemeye başvur", sample: "Örnek raporu gör",
-    fake: "SlotFill · Kurgusal rapordan bir kesit",
-    slide: "Slayt 7 · Müşteri kanıtı", insight: "6 demo talebi. Kaçı denedi, kaçı ödeme yaptı?",
-    test: "7 günlük müşteri testi", testBody: "Beş uygun salona aynı ücretli pilotu teklif et. Gerçek ödemeyi ve kurulum süresini ayrı kaydet.",
-    deliverables: "Pakete neler dahil?",
+    headline: "Yatırımcı görüşmeleri ve Demo Day öncesinde iş modelinizi nasıl anlattığınızı, müşteri kanıtlarınızı ve pazara giriş stratejinizi uzman değerlendirmesiyle güçlendirin.",
+    price: "4.900 TL", priceSuffix: "+ KDV / sunum",
+    timing: "15 slayta kadar · Yazılı kabulden sonra 2 iş gününde slayt notlu değerlendirme raporu (PDF)",
+    apply: "Değerlendirmeye başvurun",
+    eligibility: "Mevcut sunumu ve çalışan prototipi veya demosu bulunan kurucular için.",
+    method: "İnceleme metodolojisi",
+    methodTitle: "8 kriterli stratejik değerlendirme",
+    methodScore: "100 puan",
+    marketTitle: "Pazar ve müşteri kanıtı",
+    marketBody: "Problem netliği, çözüm farklılaşması, pazar büyüklüğü ve müşteri kazanım kanıtları.",
+    businessTitle: "İş modeli ve yatırımcı anlatısı",
+    businessBody: "Birim ekonomi, finansal dayanıklılık, kurucu-pazar uyumu ve sunum anlatısı.",
+    methodCaption: "Girişiminizin aşamasına uygun, slayt ve kanıt temelli puanlama.",
+    deliverables: "Değerlendirme kapsamında neler sunuyoruz?",
     cards: [
-      ["3 öncelikli düzeltme", "Slayt bazında nereden başlayacağını ve her değişikliğin gerekçesini gör."],
-      ["3 yatırımcı sorusu", "Yatırımcının veya jürinin hangi kanıtı isteyeceğine hazırlan."],
-      ["1 müşteri testi", "İlk alıcı, teklif ve başarı ölçütü belli bir yedi günlük test uygula."],
+      ["3 öncelikli iyileştirme", "Mevcut sunumunuz için slayt bazında gerekçelendirilmiş revizyon önerileri ve uygulanabilir bir öncelik sırası."],
+      ["3 kritik yatırımcı sorusu", "Yatırımcı veya jürinin sorgulayabileceği iş varsayımları ve güçlendirilmesi gereken kanıtlar."],
+      ["7 günlük müşteri doğrulama planı", "Hedef alıcı, teklif, test yöntemi ve başarı ölçütü belirlenmiş bir müşteri doğrulama deneyi."],
     ],
-    session: "Bir defaya mahsus 30 dakika uygulama danışmanlığı",
-    sessionBody: "Raporu aldıktan sonra 30 dakikalık görüşmede önerilen aksiyonları nasıl uygulayacağını ve ilk müşteri testini nasıl başlatacağını birlikte netleştiririz. Görüşme paket fiyatına dahildir.",
-    reviewer: "Eğitmen, girişimci mentoru ve GTM stratejisti",
-    formTitle: "Kurucu ve sunum bilgileri",
+    session: "30 dakikalık birebir uygulama danışmanlığı",
+    sessionBody: "Yazılı değerlendirme teslim edildikten sonra, pakete dahil olan tek bir 30 dakikalık görüşmede öncelikli önerileri ve müşteri doğrulama planınızı birlikte ele alırız.",
+    reviewer: "ThumbsAd® Kurucusu | Growth Facilitator ve GTM stratejisti",
+    scopeNote: "Hizmet mevcut sunumun stratejik değerlendirmesini kapsar; sıfırdan sunum yazımı veya tasarımı, yatırımcı tanıştırması ve sunum revizyonu dahil değildir. Yatırım veya satış sonucu garanti edilmez.",
+    formTitle: "Başvuru ve sunum bilgileri",
     preview: "Önizleme · Kurgusal verilerle test",
     formNote: "Örnek brief’i ve PDF’yi kullanarak sunucu doğrulamasını dene. Önizlemede başvuru veya dosya saklanmaz.",
     name: "Ad soyad", startup: "Girişim adı", email: "Örnek e-posta", stage: "Aşama", other: "Diğer",
@@ -54,10 +61,10 @@ const copy = {
     localMetrics: "Olaylar bu önizlemede test amaçlı görüntüleniyor. Üretim GA4 akışı kapalı.",
     connectedMetrics: "Test akışı aktif. Yeni olaylar GA4 DebugView’a gönderilir.",
     qaNote: "Örnek brief ve PDF ile doğrulama yap. Test kaydı ayrı QA klasörüne yazılır.",
-    liveNote: "Brief ve okunabilir PDF’yi paylaş. Başvurunun uygunluğu incelendikten sonra e-posta adresin üzerinden dönüş yapılır.",
-    liveEmail: "E-posta", liveDeck: "Pitch deck PDF · en fazla 15 slayt, 3,5 MB", liveSend: "Başvuruyu gönder",
-    liveMissing: "PDF dosyanı ekle.", liveRejected: "Bilgileri ve PDF’yi kontrol edip tekrar dene. Başvuru henüz kaydedilmedi.",
-    liveAccepted: "Başvurun kaydedildi.", liveAcceptedDetail: "Uygunluk değerlendirmesinin ardından e-posta adresine dönüş yapılır.",
+    liveNote: "Girişiminize ilişkin bilgileri ve okunabilir pitch deck PDF’nizi paylaşın. Uygunluk değerlendirmesinin ardından kapsam ve sonraki adımlar e-posta ile iletilir.",
+    liveEmail: "E-posta", liveDeck: "Pitch deck PDF · en fazla 15 slayt, 3,5 MB", liveSend: "Başvuruyu gönderin",
+    liveMissing: "PDF dosyanızı ekleyin.", liveRejected: "Bilgilerinizi ve PDF’nizi kontrol ederek tekrar deneyin. Başvurunuz henüz kaydedilmedi.",
+    liveAccepted: "Başvurunuz kaydedildi.", liveAcceptedDetail: "Uygunluk değerlendirmesinin ardından e-posta adresinize dönüş yapılır.",
     qaSaved: "Kurgusal brief ve PDF ayrı QA klasörüne kaydedildi.", receipt: "Başvuru referansı",
     privacy: "Başvuruya ilişkin veri koruma ve gizlilik açıklamasını okudum.", privacyLink: "Veri Koruma ve Gizlilik",
     deckLimit: "PDF’nin okunabilir ve en fazla 15 slayt olduğunu onaylıyorum.",
@@ -67,23 +74,30 @@ const copy = {
   en: {
     capabilities: "Capabilities",
     consulting: "AI Growth Consulting",
-    headline: "Before your investor meeting or Demo Day, identify which slides to fix and which customer assumption to test.",
+    headline: "Strengthen your investor narrative, market evidence and go-to-market strategy with an expert review before your next investor meeting or Demo Day.",
     price: "TRY 4,900", priceSuffix: "+ VAT / deck",
-    timing: "Up to 15 slides · Annotated PDF within 2 business days of written acceptance",
-    apply: "Apply for a review", sample: "View a sample report",
-    fake: "SlotFill · Excerpt from a fictional report",
-    slide: "Slide 7 · Customer evidence", insight: "Six demo requests. How many tried it or paid?",
-    test: "Seven-day customer test", testBody: "Offer the same paid pilot to five eligible salons. Track actual payments and setup time separately.",
-    deliverables: "What’s included?",
+    timing: "Up to 15 slides · Detailed annotated PDF within 2 business days of written acceptance",
+    apply: "Apply for an expert review",
+    eligibility: "For founders with an existing pitch deck and a working prototype or demo.",
+    method: "Review methodology",
+    methodTitle: "Eight-criteria strategic assessment",
+    methodScore: "100 points",
+    marketTitle: "Market and customer evidence",
+    marketBody: "Problem clarity, solution differentiation, market sizing and traction.",
+    businessTitle: "Business model and investor narrative",
+    businessBody: "Unit economics, financial resilience, founder-market fit and storytelling.",
+    methodCaption: "Stage-appropriate, slide-level scoring grounded in the evidence provided.",
+    deliverables: "What the review includes",
     cards: [
-      ["3 priority fixes", "See which slides to tackle first and why each change matters."],
-      ["3 investor questions", "Prepare for the evidence investors or a jury may ask for."],
-      ["1 customer test", "Run a seven-day test with a defined first buyer, offer and success threshold."],
+      ["3 priority improvements", "Actionable, slide-specific recommendations with a rationale and a clear order of priority."],
+      ["3 critical investor questions", "Identify the assumptions and evidence an investor or Demo Day jury is likely to challenge."],
+      ["7-day customer validation plan", "One practical customer test with a target buyer, offer, method and success criteria."],
     ],
-    session: "One 30-minute implementation consultation",
-    sessionBody: "After you receive the report, we’ll use one 30-minute session to work through how to apply the recommendations and start your first customer test. The session is included in the package.",
-    reviewer: "Educator, founder mentor and GTM strategist",
-    formTitle: "Founder and pitch details",
+    session: "30-minute one-to-one implementation consultation",
+    sessionBody: "After delivery of the written assessment, we will walk through the priorities and your customer validation plan in one 30-minute session included in the package.",
+    reviewer: "Founder of ThumbsAd® | Growth Facilitator & GTM strategist",
+    scopeNote: "This is a strategic assessment of an existing deck. Deck creation or redesign, investor introductions and deck revisions are not included. Funding and sales outcomes are not guaranteed.",
+    formTitle: "Application and pitch details",
     preview: "Preview · Fictional test data",
     formNote: "Use the sample brief and PDF to test server validation. The preview does not store applications or files.",
     name: "Full name", startup: "Startup", email: "Sample email", stage: "Stage", other: "Other",
@@ -104,7 +118,7 @@ const copy = {
     localMetrics: "This preview displays test events locally. The production GA4 stream is disabled.",
     connectedMetrics: "The test stream is active. New events are sent to GA4 DebugView.",
     qaNote: "Use the sample brief and PDF. The test submission is saved in a separate QA folder.",
-    liveNote: "Share your brief and a readable PDF. We’ll review the application and get back to you by email.",
+    liveNote: "Submit your startup details and a readable pitch deck PDF. We will confirm eligibility, scope and next steps by email.",
     liveEmail: "Email", liveDeck: "Pitch deck PDF · up to 15 slides, 3.5 MB", liveSend: "Submit application",
     liveMissing: "Add your PDF.", liveRejected: "Check your details and PDF, then try again. The application has not been saved yet.",
     liveAccepted: "Your application was saved.", liveAcceptedDetail: "We’ll contact you by email after the eligibility review.",
@@ -309,19 +323,19 @@ export default function PitchDeckReview({ language, preview, storageReady, payme
             <p className="mt-1 text-sm text-slate-600">{t.timing}</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <a href="#application" className={primary} onClick={() => track("pitch_review_cta_click")}>{canApply ? t.apply : t.intakeStatus}</a>
-              <a href={PITCH_DECK_SAMPLE_URL} target="_blank" rel="noreferrer" className={secondary} onClick={() => track("sample_report_view")}>{t.sample}</a>
             </div>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">{t.eligibility}</p>
           </div>
           <figure className="rounded-3xl border border-blue-100 bg-[#eaf1fc] p-4 sm:p-6">
             <div className={panel}>
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-4">
-                <div><p className="text-xs font-bold uppercase tracking-wider text-[#0a246b]">Pitch Deck &amp; GTM Review</p><p className="mt-2 text-2xl font-bold">SlotFill</p></div>
-                <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-[#0a246b]">{language === "tr" ? "52,5" : "52.5"} / 100</p>
+                <div><p className="text-xs font-bold uppercase tracking-wider text-[#0a246b]">{t.method}</p><p className="mt-2 text-2xl font-bold">{t.methodTitle}</p></div>
+                <p className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-[#0a246b]">{t.methodScore}</p>
               </div>
-              <div className="mt-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-3"><p className="text-xs font-bold uppercase text-[#0a246b]">{t.slide}</p><p className="mt-1 text-sm font-semibold">{t.insight}</p></div>
-              <div className="mt-3 rounded-lg bg-slate-50 p-3"><p className="text-xs font-bold uppercase text-[#0a246b]">{t.test}</p><p className="mt-1 text-sm text-slate-700">{t.testBody}</p></div>
+              <div className="mt-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-3"><p className="text-xs font-bold uppercase text-[#0a246b]">{t.marketTitle}</p><p className="mt-1 text-sm font-semibold">{t.marketBody}</p></div>
+              <div className="mt-3 rounded-lg bg-slate-50 p-3"><p className="text-xs font-bold uppercase text-[#0a246b]">{t.businessTitle}</p><p className="mt-1 text-sm text-slate-700">{t.businessBody}</p></div>
             </div>
-            <figcaption className="mt-3 text-center text-xs text-slate-600">{t.fake}</figcaption>
+            <figcaption className="mt-3 text-center text-xs text-slate-600">{t.methodCaption}</figcaption>
           </figure>
         </div>
       </section>
@@ -336,6 +350,7 @@ export default function PitchDeckReview({ language, preview, storageReady, payme
             <div className="max-w-2xl"><h3 className="text-lg font-bold text-[#0a246b]">{t.session}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{t.sessionBody}</p></div>
             <div><p className="font-bold">Deniz Tekbaş</p><p className="mt-1 text-sm text-slate-600">{t.reviewer}</p></div>
           </div>
+          <p className="mt-4 text-xs leading-relaxed text-slate-600">{t.scopeNote}</p>
         </div>
       </section>
 
