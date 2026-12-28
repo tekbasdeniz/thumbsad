@@ -21,6 +21,22 @@ describe("Pitch Deck Review public presentation", () => {
     expect(view.container.querySelector('input[name="privacyAcknowledged"]')).toBeTruthy();
   });
   it.each([
+    ["tr", "Paket bedeli", "5.880 TL (KDV dahil)", "Yalnızca onaylanan başvurularda ödeme adımı açılır."],
+    ["en", "Package fee", "TRY 5,880 (VAT included)", "Payment opens only for approved applications."],
+  ] as const)("shows the fee after the review scope and before the application fields (%s)", (language, fee, total, approval) => {
+    const view = render(<PitchDeckReview language={language} preview={false} storageReady paymentEnabled />);
+    const hero = view.container.querySelector("section:first-child")!;
+    const application = view.container.querySelector("#application")!;
+    const feeLabel = view.getByText(fee);
+    const grossTotal = view.getByText(total);
+    const firstField = application.querySelector('input[name="name"]')!;
+    expect(hero.contains(feeLabel)).toBe(false);
+    expect(hero.contains(grossTotal)).toBe(false);
+    expect(application.contains(feeLabel)).toBe(true);
+    expect(grossTotal.compareDocumentPosition(firstField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(view.getByText((_content, element) => element?.tagName === "P" && (element.textContent ?? "").includes(approval))).toBeTruthy();
+  });
+  it.each([
     ["tr", "Hedef müşteriniz kim ve hangi sorunu çözüyorsunuz?", "Çalışan demo veya prototip bağlantısı", "Güncel pitch deck (PDF)"],
     ["en", "Who is your target customer and what problem are you solving?", "Working demo or prototype URL", "Current pitch deck (PDF)"],
   ] as const)("clarifies the application questions without changing intake field names (%s)", (language, question, demoLabel, deckLabel) => {

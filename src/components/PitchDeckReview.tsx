@@ -22,6 +22,8 @@ const copy = {
     timing: "15 slayta kadar · Yazılı kabulden sonra 2 iş gününde slayt notlu değerlendirme raporu (PDF)",
     apply: "Değerlendirmeye başvurun",
     eligibility: "Mevcut sunumu ve çalışan prototipi veya demosu bulunan kurucular için.",
+    eligibilityReview: "Başvurular girişimin gelişim aşaması, değerlendirme kapsamına uygunluğu ve teslim kapasitesi açısından incelenir. Yalnızca onaylanan başvurularda ödeme adımı açılır.",
+    packagePrice: "Paket bedeli",
     method: "İnceleme metodolojisi",
     methodTitle: "8 kriterli stratejik değerlendirme",
     methodScore: "100 puan",
@@ -82,6 +84,8 @@ const copy = {
     timing: "Up to 15 slides · Detailed annotated PDF within 2 business days of written acceptance",
     apply: "Apply for an expert review",
     eligibility: "For founders with an existing pitch deck and a working prototype or demo.",
+    eligibilityReview: "Applications are reviewed based on startup stage, fit with the assessment scope and delivery capacity. Payment opens only for approved applications.",
+    packagePrice: "Package fee",
     method: "Review methodology",
     methodTitle: "Eight-criteria strategic assessment",
     methodScore: "100 points",
@@ -325,12 +329,11 @@ export default function PitchDeckReview({ language, preview, storageReady, payme
               Pitch Deck <span className="block text-[#0a246b]">&amp; GTM Review</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">{t.headline}</p>
-            <p className="mt-5 text-2xl font-bold">{t.price} <span className="text-sm">{t.priceSuffix}</span></p>
-            <p className="mt-1 text-sm text-slate-600">{t.timing}</p>
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600">{t.eligibility}</p>
+            <p className="mt-2 text-sm text-slate-600">{t.timing}</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <a href="#application" className={primary} onClick={() => track("pitch_review_cta_click")}>{canApply ? t.apply : t.intakeStatus}</a>
             </div>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">{t.eligibility}</p>
           </div>
           <figure className="rounded-3xl border border-blue-100 bg-[#eaf1fc] p-4 sm:p-6">
             <div className={panel}>
@@ -362,6 +365,12 @@ export default function PitchDeckReview({ language, preview, storageReady, payme
 
       <section id="application" className="mx-auto max-w-6xl scroll-mt-44 px-5 py-10 sm:px-8">
         <h2 className="text-3xl font-bold tracking-tight">{canApply ? t.apply : t.intakeStatus}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">{t.eligibilityReview}</p>
+        <div className={`${panel} mt-5`}>
+          <p className="text-sm font-semibold text-slate-600">{t.packagePrice}</p>
+          <p className="mt-1 text-xl font-bold text-[#0a246b]">{t.price} <span className="text-sm">{t.priceSuffix}</span></p>
+          <p className="mt-1 text-sm text-slate-600">{t.checkoutTotal}</p>
+        </div>
         {preview && <p className="mt-2 text-sm font-semibold text-[#0a246b]">{t.preview}</p>}
         <div className="mt-5 grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
           {canApply ? <form ref={form} onChange={() => track("application_start", true)} onSubmit={submit} className={panel}>
@@ -404,7 +413,6 @@ export default function PitchDeckReview({ language, preview, storageReady, payme
           </form> : <p className={panel}>{t.intakeClosed}</p>}
           <aside id="payment" className={`${panel} scroll-mt-24`}>
             <h3 className="text-lg font-bold">{t.order}</h3>
-            <p className="mt-3 text-xl font-bold text-[#0a246b]">{t.price} <span className="text-sm">{t.priceSuffix}</span></p>
             <p className="mt-2 text-sm text-slate-600">{t.timing}</p>
             <p className="mt-2 text-sm font-semibold">{t.session}</p>
             <p className="mt-5 text-sm leading-relaxed text-slate-600">{t.paymentNote}</p>
