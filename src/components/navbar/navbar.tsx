@@ -24,7 +24,9 @@ const navLinksEn = [
 ];
 
 export default function Navbar() {
-  const pathname = usePathname();
+  const currentPath = usePathname();
+  // Static rendering can expose the legacy index aliases in the language links.
+  const pathname = currentPath === "/index" ? "/" : currentPath === "/en/index" ? "/en" : currentPath;
   const isEn = pathname.startsWith("/en");
   const links = isEn ? navLinksEn : navLinksTr;
 
